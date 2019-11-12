@@ -3,6 +3,7 @@ import { Switch, BrowserRouter as Router, Route } from 'react-router-dom';
 import UtilsContext from './context/UtilsContext';
 
 import Login from './views/Login';
+import Error from './error/Error';
 import './assets/css/Login.css';
 import './App.css';
 
@@ -21,12 +22,15 @@ function App() {
         <Suspense fallback={<div>Loading...</div>}>
           <UtilsContext >
             <Route path="/" render={prop => <Login {...prop} />} exact />
-            {routes.map((data, i) => {
-              return <Route
-                key={i}
-                path={data.path}
-                render={prop => <data.component {...prop} title={data.title} />} />
-            })}
+            <Switch>
+              {routes.map((data, i) => {
+                return <Route
+                  key={i}
+                  path={data.path}
+                  render={prop => <data.component {...prop} title={data.title} />} />
+              })}
+              <Route render={prop => <Error {...prop} />} exact />
+            </Switch>
           </UtilsContext>
         </Suspense>
       </Switch>

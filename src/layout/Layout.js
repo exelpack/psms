@@ -47,6 +47,10 @@ const Layout = (Component) => {
     //   logout();
     //   return (<Redirect to="/" />)
     // }
+    
+    if(!props.match.isExact){
+      return <Redirect to="/error" />
+    }
 
     return (
       <Suspense>
