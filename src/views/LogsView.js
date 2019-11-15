@@ -1,9 +1,10 @@
-import React, { Fragment, lazy, Suspense, useEffect, useState } from 'react';
+import React, { Fragment, lazy, useEffect, useState } from 'react';
 import axios from 'axios';
 import { API } from '../config/config';
 import { displayErrors } from '../config/display';
 import { headers } from '../config/token';
 import Layout from '../layout/Layout';
+import { Input } from 'antd';
 
 const Logs = lazy(() => import('../components/Logs/Logs'));
 const LogsView = props => {
@@ -28,7 +29,13 @@ const LogsView = props => {
 
   const loadData = (page, pageSize) => {
     setLoading(true);
-    axios.get(API + `cposms/logs?page=${page}&pageSize=${pageSize}`, headers())
+    
+    let search_params = '';
+    if (search !== '' || search !== null) {
+      search_params = '&search=' + search;
+    }
+
+    axios.get(API + `pjoms/logs?page=${page}&pageSize=${pageSize}${search_params}`, headers())
       .then(res => {
         const { logs, logsLength } = res.data;
         setLogs({
@@ -44,6 +51,12 @@ const LogsView = props => {
     <Fragment>
       <br />
       <h2>Logs</h2>
+      <Input.Search
+        style={{ marginBottom: 10, width: '30%' }}
+        placeholder="Search here..."
+        onChange={e => setSearch(e.target.value)}
+        onSearch={() => loadData(page, pageSize)}
+      />
       <Logs
         loading={loading}
         logs={logs.data}
