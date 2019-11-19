@@ -21,8 +21,8 @@ function App() {
       <Switch>
         <Suspense fallback={<div>Loading...</div>}>
           <UtilsContext >
-            <Route path="/" render={prop => <Login {...prop} />} exact />
             <Switch>
+              <Route path="/" render={prop => <Login {...prop} />} exact />
               {routes.map((data, i) => {
                 return <Route
                   key={i}
