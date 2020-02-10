@@ -1,34 +1,29 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from 'antd';
+import PropTypes from 'prop-types';
 
-import { brandname_sm, redirect_path } from '../../config/config';
+import { brandnameSm, redirectPath } from '../../config/config';
 import { logout } from '../../config/token';
 
-const Header = ({ isMobile, setIsMobile, width, username }) => {
-
+const Header = ({
+  isMobile, setIsMobile, width, username,
+}) => {
   const getWidthAndStatus = () => {
-
-    if (width < 999) { //mobile
-      if (isMobile)
-        return false;
-      else
-        return true;
-    } else {
-      if (isMobile)
-        return false;
-      else
-        return true;
+    if (width < 999) { // mobile
+      if (isMobile) return false;
+      return true;
     }
-
-  }
+    if (isMobile) return false;
+    return true;
+  };
 
   return (
     <header className="header">
       <div className="brand-sm">
-        <Link to={redirect_path} className="logo-sm">
+        <Link to={redirectPath} className="logo-sm">
           <span>
-            <b>{brandname_sm.toString().substr(0, 8)}</b>
+            <b>{brandnameSm.toString().substr(0, 8)}</b>
           </span>
         </Link>
         <Icon
@@ -39,17 +34,32 @@ const Header = ({ isMobile, setIsMobile, width, username }) => {
       </div>
       <nav className="right-nav">
         <ul>
-          <li>Hi {username}!</li>
+          <li>
+            Hi
+            &nbsp;
+            {username}
+            !
+          </li>
           <li>
             <Link
               onClick={() => logout()}
-              style={{ color: 'white' }} to="#">Logout
+              style={{ color: 'white' }}
+              to="#logout"
+            >
+              Logout
             </Link>
           </li>
         </ul>
       </nav>
     </header>
-  )
-}
+  );
+};
 
-export default Header
+Header.propTypes = {
+  isMobile: PropTypes.bool.isRequired,
+  setIsMobile: PropTypes.func.isRequired,
+  width: PropTypes.number.isRequired,
+  username: PropTypes.string.isRequired,
+};
+
+export default Header;

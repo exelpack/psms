@@ -1,15 +1,17 @@
+/* eslint-disable react/jsx-props-no-spreading */
 import React, { Suspense } from 'react';
 import { Switch, BrowserRouter as Router, Route } from 'react-router-dom';
+import { library } from '@fortawesome/fontawesome-svg-core';
+import { fab } from '@fortawesome/free-brands-svg-icons';
+import { fas } from '@fortawesome/free-solid-svg-icons';
+
 import UtilsContext from './context/UtilsContext';
+import PurchaseRequestContext from './context/PurchaseRequestContext/PurchaseRequestContext';
 
 import Login from './views/Login';
 import Error from './error/Error';
 import './assets/css/Login.css';
 import './App.css';
-
-import { library } from '@fortawesome/fontawesome-svg-core';
-import { fab } from '@fortawesome/free-brands-svg-icons';
-import { fas } from '@fortawesome/free-solid-svg-icons';
 
 import { routes } from './config/config';
 
@@ -20,17 +22,20 @@ function App() {
     <Router>
       <Switch>
         <Suspense fallback={<div>Loading...</div>}>
-          <UtilsContext >
-            <Switch>
-              <Route path="/" render={prop => <Login {...prop} />} exact />
-              {routes.map((data, i) => {
-                return <Route
-                  key={i}
-                  path={data.path}
-                  render={prop => <data.component {...prop} title={data.title} />} />
-              })}
-              <Route render={prop => <Error {...prop} />} exact />
-            </Switch>
+          <UtilsContext>
+            <PurchaseRequestContext>
+              <Switch>
+                <Route path="/" render={(prop) => <Login {...prop} />} exact />
+                {routes.map((data) => (
+                  <Route
+                    key={data.title}
+                    path={data.path}
+                    render={(prop) => <data.component {...prop} title={data.title} />}
+                  />
+                ))}
+                <Route render={(prop) => <Error {...prop} />} exact />
+              </Switch>
+            </PurchaseRequestContext>
           </UtilsContext>
         </Suspense>
       </Switch>

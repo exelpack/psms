@@ -12,6 +12,7 @@ const EditableRow = ({ form, index, ...props }) => (
 export const EditableFormRow = Form.create()(EditableRow);
 
 export class EditableCell extends React.Component {
+
   state = {
     editing: false,
   };
@@ -25,7 +26,7 @@ export class EditableCell extends React.Component {
     });
   };
 
-  save = e => {
+  save = (e) => {
     const { record, handleSave } = this.props;
     this.form.validateFields((error, values) => {
       if (error && error[e.currentTarget.id]) {
