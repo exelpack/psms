@@ -4,6 +4,7 @@ import Axios from 'axios';
 import {
   reducer,
   GET_PR,
+  ADD_PRPRICE,
 } from './PurchaseRequestReducer';
 import { headers } from '../../config/token';
 import { displayErrors, displayNotification } from '../../config/display';
@@ -11,7 +12,7 @@ import { displayErrors, displayNotification } from '../../config/display';
 export const PrContext = createContext({});
 
 function PurchaseRequestContext({ children }) {
-  const API = process.env.REACT_APP_API_URL || 'http://api.exelpack.site/api';
+  const API = process.env.REACT_APP_API_URL || 'http://api.exelpack.site/api/';
   const defaultValue = {
     prList: [],
     prListLength: 0,
@@ -41,7 +42,6 @@ function PurchaseRequestContext({ children }) {
   }
 
   const getPrDetails = (id) => {
-
     const supplierPromise = () => Axios.get(`${API}psms/supplier`, headers());
     const prDetailsPromise = () => Axios.get(`${API}psms/pr/${id}`, headers());
 
@@ -57,12 +57,44 @@ function PurchaseRequestContext({ children }) {
       })
   }
 
+  const getItemSupplierPrice = (prId, supplierId) => Axios.get(`${API}psms/pr/${prId}/${supplierId}`, headers())
+    .then((res) => {
+      const { prPricing } = res.data;
+      return { prPricing };
+    })
+    .catch((err) => {
+      displayErrors(err);
+      throw new Error('Something wrong with the server!');
+    })
+
+  const addPriceToPr = (values, setLoading, closeModal, setSubmitting) => {
+    setLoading(true);
+
+    Axios.post(`${API}psms/pr`, values, headers())
+      .then((res) => {
+        const { newPr } = res.data;
+        dispatch({
+          type: ADD_PRPRICE,
+          payload: { newPr },
+        })
+        setLoading(false);
+        closeModal();
+      })
+      .catch((err) => {
+        displayErrors(err);
+        setLoading(false);
+        setSubmitting(false);
+      })
+  }
+
   return (
     <PrContext.Provider
       value={{
         prValue,
         getPrList,
         getPrDetails,
+        getItemSupplierPrice,
+        addPriceToPr,
       }}
     >
       {children}

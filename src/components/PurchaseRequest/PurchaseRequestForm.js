@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Row, Col, Button } from 'antd';
 import moment from 'moment';
 import {
@@ -12,10 +12,16 @@ import {
 } from '../AntField';
 import PurchaseRequestDetails from './PurchaseRequestDetails';
 import { validateAddingPrice } from '../../validation/validation';
+import { PrContext } from '../../context/PurchaseRequestContext/PurchaseRequestContext';
+import { Utils } from '../../context/UtilsContext';
+import Confirm from '../Confirm';
 
 const PurchaseRequestForm = ({
   data, closeModal, supplierList, prReferenceDetails,
-}) => (
+}) => {
+  const { getItemSupplierPrice, addPriceToPr } = useContext(PrContext);
+  const { setLoading } = useContext(Utils);
+  return (
   <>
     <PurchaseRequestDetails
       prReferenceDetails={prReferenceDetails}
@@ -23,6 +29,8 @@ const PurchaseRequestForm = ({
     <Formik
       initialValues={data}
       validationSchema={validateAddingPrice}
+      onSubmit={(values, { setSubmitting }) => Confirm(addPriceToPr,
+        setSubmitting, values, setLoading, closeModal)}
       enableReinitialize
     >
       {({
@@ -41,12 +49,29 @@ const PurchaseRequestForm = ({
                 displayName="supplierName"
                 customOnChange={(form, field, v1) => {
                   form.setFieldValue(field.name, v1)
+                  getItemSupplierPrice(values.id, v1)
+                    .then((res) => {
+                      const { prPricing } = res;
+
+                      const prItems = values.prItems.map((item) => {
+                        const itemIndex = prPricing.findIndex((i) => i.id === item.id);
+                        if (itemIndex !== -1) {
+                          return {
+                            ...item,
+                            unitPrice: prPricing[itemIndex].unitPrice,
+                          }
+                        }
+                        return item;
+                      })
+
+                      form.setFieldValue('prItems', prItems);
+                    })
+                    .catch((err) => console.log(err))
                 }}
                 labelCol={{ lg: { span: 4 } }}
                 wrapperCol={{ lg: { span: 20 } }}
                 submitCount={submitCount}
                 hasFeedback
-
               />
             </Col>
             <Col lg={{ span: 12 }}>
@@ -81,8 +106,9 @@ const PurchaseRequestForm = ({
                     <th>Unit</th>
                     <th>Unit Price</th>
                     <th>Amount</th>
-                    <th>Date needed</th>
+                    <th>Date Needed</th>
                     <th>Costing</th>
+                    <th>Budget Price</th>
                   </tr>
                 </thead>
                 <tbody style={{
@@ -125,6 +151,12 @@ const PurchaseRequestForm = ({
                           />
                         </td>
                         <td>{item.costing}</td>
+                        <td>
+                          {item.budgetPrice}
+                          {item.budgetPrice
+                            ? `(${(((item.budgetPrice - item.unitPrice) / item.budgetPrice) * 100).toFixed(2)}%)`
+                            : null}
+                        </td>
                       </tr>
                     )) : null}
                 </tbody>
@@ -148,10 +180,13 @@ const PurchaseRequestForm = ({
       )}
     </Formik>
   </>
-)
+  )
+}
 PurchaseRequestForm.propTypes = {
   data: PropTypes.objectOf(PropTypes.any).isRequired,
   closeModal: PropTypes.func.isRequired,
+  supplierList: PropTypes.arrayOf(PropTypes.object).isRequired,
+  prReferenceDetails: PropTypes.objectOf(PropTypes.any).isRequired,
 }
 
 export default PurchaseRequestForm

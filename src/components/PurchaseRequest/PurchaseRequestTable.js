@@ -5,6 +5,7 @@ import {
   Table,
   Tooltip,
   Button,
+  Icon,
 } from 'antd';
 import PropTypes from 'prop-types';
 
@@ -17,19 +18,25 @@ const PurchaseRequestTable = (props) => {
   const columns = [
     {
       key: 'funcBtn',
-      render: (data) => (
-        <Tooltip
-          placement="right"
-          title="Add supplier &amp; pricing"
-        >
-          <Button
-            onClick={() => openModal(data)}
-            size="small"
-            icon="form"
-            className="bl-cl"
-          />
-        </Tooltip>
-      ),
+      render: (data) => {
+        if (data.status !== 'W/ PRICE') {
+          return (
+            <Tooltip
+              placement="right"
+              title="Add supplier &amp; pricing"
+            >
+              <Button
+                onClick={() => openModal(data)}
+                size="small"
+                icon="form"
+                className="bl-cl"
+              />
+            </Tooltip>
+          )
+        }
+
+        return <Icon type="stop" className="bl-cl" />
+      },
       width: '2%',
     },
     {
@@ -48,7 +55,7 @@ const PurchaseRequestTable = (props) => {
       onFilter: (value, record) => record.status.indexOf(value) === 0,
       render: (data) => {
         const color = data.status === 'NO PRICE' ? '#27ae60' : '#218c74';
-        return <div style={{ color, fontWeight: 600 }}>{data.status}</div>
+        return <div style={{ color, fontWeight: 750 }}>{data.status}</div>
       },
       sorter: (a, b) => {
         const A = a.status ? a.status : '';
