@@ -77,8 +77,8 @@ const PurchaseRequestTable = (props) => {
       dataIndex: 'poNum',
       align: 'center',
       sorter: (a, b) => {
-        const A = a.poNum ? a.poNum : null;
-        const B = b.poNum ? b.poNum : null;
+        const A = a.poNum ? a.poNum : '';
+        const B = b.poNum ? b.poNum : '';
         return A.localeCompare(B);
       },
     },
@@ -88,8 +88,8 @@ const PurchaseRequestTable = (props) => {
       dataIndex: 'joNum',
       align: 'center',
       sorter: (a, b) => {
-        const A = a.joNum ? a.joNum : null;
-        const B = b.joNum ? b.joNum : null;
+        const A = a.joNum ? a.joNum : '';
+        const B = b.joNum ? b.joNum : '';
         return A.localeCompare(B);
       },
     },
@@ -99,8 +99,8 @@ const PurchaseRequestTable = (props) => {
       dataIndex: 'prNum',
       align: 'center',
       sorter: (a, b) => {
-        const A = a.prNum ? a.prNum : null;
-        const B = b.prNum ? b.prNum : null;
+        const A = a.prNum ? a.prNum : '';
+        const B = b.prNum ? b.prNum : '';
         return A.localeCompare(B);
       },
     },

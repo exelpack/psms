@@ -1,4 +1,5 @@
 import PrPricingView from '../views/PrPricingView';
+import PrView from '../views/PrView';
 
 export const brandnameLg = { name: 'TMPLTE', suffix: 'MS' }; // BRANDNAME TO BE DISPLAY WHEN ON LG MODE,MAX OF 10 CHARACTERS FOR NAME AND 5 FOR SUFFIX
 export const brandnameSm = 'TMPLTE'; // SHORTER NAME or acronym for BRANDNAME TO BE DISPLAY WHEN ON MOBILE SIZE, MAX OF 8 CHARACTERS ONLY
@@ -16,7 +17,7 @@ export const routes = [
     path: '/prlist',
   },
   {
-    component: PrPricingView,
+    component: PrView,
     title: 'Pending request',
     icon: 'th-list',
     view: true, // change to false if you dont want this route to be on sidebar menu

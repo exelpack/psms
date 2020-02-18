@@ -1,6 +1,7 @@
 export const GET_PR = 'GET_PR';
+export const GET_PRPRICE = 'GET_PRPRICE';
 export const GET_SUPPLIER = 'GET_SUPPLIER';
-export const ADD_PRPRICE = 'ADD_PRPRICE';
+export const ADDEDIT_PRPRICE = 'ADDEDIT_PRPRICE';
 
 export const reducer = (state = {}, action) => {
   const { payload, type } = action;
@@ -12,7 +13,13 @@ export const reducer = (state = {}, action) => {
       prList: payload.prList,
       prListLength: payload.prListLength,
     }
-  case ADD_PRPRICE:
+  case GET_PRPRICE:
+    return {
+      ...state,
+      prPriceList: payload.prPriceList,
+      prPriceListLength: payload.prPriceListLength,
+    }
+  case ADDEDIT_PRPRICE:
     return {
       ...state,
       prList: [

@@ -4,7 +4,8 @@ import Axios from 'axios';
 import {
   reducer,
   GET_PR,
-  ADD_PRPRICE,
+  GET_PRPRICE,
+  ADDEDIT_PRPRICE,
 } from './PurchaseRequestReducer';
 import { headers } from '../../config/token';
 import { displayErrors, displayNotification } from '../../config/display';
@@ -16,6 +17,8 @@ function PurchaseRequestContext({ children }) {
   const defaultValue = {
     prList: [],
     prListLength: 0,
+    prPriceList: [],
+    prPriceListLength: 0,
   }
   const [prValue, dispatch] = useReducer(reducer, defaultValue);
   // functions
@@ -31,6 +34,28 @@ function PurchaseRequestContext({ children }) {
           payload: {
             prList,
             prListLength,
+          },
+        });
+        setLoading(false);
+      })
+      .catch((err) => {
+        displayErrors(err);
+        setLoading(false);
+      })
+  }
+
+  const getPrListPrice = (setLoading, recordLimit = 1000) => {
+    setLoading(true);
+
+    Axios.get(`${API}psms/prprice?recordCount=${recordLimit}`, headers())
+      .then((res) => {
+        const { prPriceList, prPriceListLength } = res.data;
+
+        dispatch({
+          type: GET_PRPRICE,
+          payload: {
+            prPriceListLength,
+            prPriceList,
           },
         });
         setLoading(false);
@@ -67,16 +92,20 @@ function PurchaseRequestContext({ children }) {
       throw new Error('Something wrong with the server!');
     })
 
-  const addPriceToPr = (values, setLoading, closeModal, setSubmitting) => {
+  const addEditPriceToPr = (values, setLoading, closeModal, setSubmitting) => {
     setLoading(true);
+    const add = () => Axios.post(`${API}psms/pr`, values, headers());
+    const edit = () => Axios.put(`${API}psms/pr/${values.id}`, values, headers());
 
-    Axios.post(`${API}psms/pr`, values, headers())
+    const reqtype = values.approvalRequestCount ? edit : add;
+    reqtype()
       .then((res) => {
-        const { newPr } = res.data;
+        const { newPr, message } = res.data;
         dispatch({
-          type: ADD_PRPRICE,
+          type: ADDEDIT_PRPRICE,
           payload: { newPr },
         })
+        displayNotification('success', message);
         setLoading(false);
         closeModal();
       })
@@ -87,14 +116,31 @@ function PurchaseRequestContext({ children }) {
       })
   }
 
+  const fetchApprovalList = (setLoading, id) => {
+    setLoading(true);
+
+    return Axios.get(`${API}psms/approval/${id}`, headers())
+      .then((res) => {
+        const { approvalList, approverList } = res.data;
+        setLoading(false);
+        return { approvalList, approverList };
+      })
+      .catch((err) => {
+        displayErrors(err);
+        setLoading(false);
+      })
+  }
+
   return (
     <PrContext.Provider
       value={{
         prValue,
         getPrList,
+        getPrListPrice,
         getPrDetails,
         getItemSupplierPrice,
-        addPriceToPr,
+        addEditPriceToPr,
+        fetchApprovalList,
       }}
     >
       {children}

@@ -13,7 +13,7 @@ const PurchaseRequestModal = (props) => {
   const [prDetails, setPrDetails] = useState({
     supplierList: [],
     data: {
-      supplier: '',
+      supplier: data.supplier ? data.supplier : '',
       currency: 'PHP',
     },
     prReferenceDetails: {},
@@ -35,8 +35,7 @@ const PurchaseRequestModal = (props) => {
         })
         setSpin(false);
       })
-      .catch((err) => {
-        console.log(err);
+      .catch(() => {
         setSpin(false);
       })
   }, []);

@@ -58,9 +58,7 @@ const CreateAntField = (Component, _fieldType) => ({
     else form.setFieldValue(field.name, capitalize ? makeUpperCase(v1) : v1);
   };
 
-
   const onBlur = () => form.setFieldTouched(field.name, true);
-
   if (_fieldType === 'autocomplete') {
     props.filterOption = (inputValue, option) => option.props.children.toUpperCase()
       .indexOf(inputValue.toUpperCase()) !== -1;
