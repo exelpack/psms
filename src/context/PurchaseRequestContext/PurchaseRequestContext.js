@@ -5,7 +5,8 @@ import {
   reducer,
   GET_PR,
   GET_PRPRICE,
-  ADDEDIT_PRPRICE,
+  ADD_PRPRICE,
+  EDIT_PRPRICE,
 } from './PurchaseRequestReducer';
 import { headers } from '../../config/token';
 import { displayErrors, displayNotification } from '../../config/display';
@@ -97,12 +98,12 @@ function PurchaseRequestContext({ children }) {
     const add = () => Axios.post(`${API}psms/pr`, values, headers());
     const edit = () => Axios.put(`${API}psms/pr/${values.id}`, values, headers());
 
-    const reqtype = values.approvalRequestCount ? edit : add;
+    const reqtype = values.price_id ? edit : add;
     reqtype()
       .then((res) => {
         const { newPr, message } = res.data;
         dispatch({
-          type: ADDEDIT_PRPRICE,
+          type: values.price_id ? EDIT_PRPRICE : ADD_PRPRICE,
           payload: { newPr },
         })
         displayNotification('success', message);
@@ -116,20 +117,51 @@ function PurchaseRequestContext({ children }) {
       })
   }
 
-  const fetchApprovalList = (setLoading, id) => {
+  const fetchApprovalList = async (setLoading, id) => {
     setLoading(true);
 
-    return Axios.get(`${API}psms/approval/${id}`, headers())
-      .then((res) => {
-        const { approvalList, approverList } = res.data;
-        setLoading(false);
-        return { approvalList, approverList };
-      })
-      .catch((err) => {
-        displayErrors(err);
-        setLoading(false);
-      })
+    try {
+      const res = await Axios.get(`${API}psms/approval/${id}`, headers());
+      const { approvalList, approverList } = res.data;
+      setLoading(false);
+      return { approvalList, approverList };
+    }
+    catch (err) {
+      displayErrors(err);
+      setLoading(false);
+      throw new Error('Error on server')
+    }
   }
+
+  const createApprovalRequest = (values) => Axios.post(`${API}psms/approval`, values, headers())
+    .then((res) => {
+      const { newApprovalRequest, newPr, message } = res.data;
+      dispatch({
+        type: EDIT_PRPRICE,
+        payload: { newPr },
+      });
+      displayNotification('success', message);
+      return { newApprovalRequest };
+    })
+    .catch((err) => {
+      displayErrors(err);
+      throw new Error('Error');
+    })
+
+  const deleteApprovalRequest = (id) => Axios.delete(`${API}psms/approval/${id}`, headers())
+    .then((res) => {
+      const { message, newPr } = res.data;
+      dispatch({
+        type: EDIT_PRPRICE,
+        payload: { newPr },
+      });
+      displayNotification('success', message);
+    })
+    .catch((err) => {
+      displayErrors(err);
+      throw new Error('Error');
+    })
+
 
   return (
     <PrContext.Provider
@@ -141,6 +173,8 @@ function PurchaseRequestContext({ children }) {
         getItemSupplierPrice,
         addEditPriceToPr,
         fetchApprovalList,
+        createApprovalRequest,
+        deleteApprovalRequest,
       }}
     >
       {children}

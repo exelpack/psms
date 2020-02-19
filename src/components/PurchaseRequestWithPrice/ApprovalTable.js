@@ -1,18 +1,39 @@
 import React from 'react';
-import { Table } from 'antd';
+import { Table, Tooltip, Button, Icon } from 'antd';
 import PropTypes from 'prop-types';
+import Confirm from '../Confirm';
 
 const ApprovalTable = (props) => {
-  const { approvalList } = props;
+  const { approvalList, onDeleteRequest } = props;
 
   const columns = [
+    {
+      key: 'cancelRequest',
+      render: (data) => {
+        if (data.isApproved > 0 || data.isRejected > 0) return <Icon type="stop" className="bl-cl" />;
+        return (
+          <Tooltip
+            placement="right"
+            title="Cancel request"
+          >
+            <Button
+              size="small"
+              onClick={() => Confirm(onDeleteRequest, null, data.id)}
+              className="red-cl"
+              icon="delete"
+            />
+          </Tooltip>
+        )
+      },
+      width: '2%',
+    },
     {
       key: 'key',
       title: 'Key',
       render: (data) => ({
         props: {
           style: {
-            maxWidth: '120px',
+            maxWidth: '100px',
           },
         },
         children: data.key,
@@ -80,6 +101,7 @@ const ApprovalTable = (props) => {
 
 ApprovalTable.propTypes = {
   approvalList: PropTypes.arrayOf(PropTypes.object).isRequired,
+  onDeleteRequest: PropTypes.func.isRequired,
 }
 
 export default ApprovalTable

@@ -8,16 +8,20 @@ import PropTypes from 'prop-types';
 import { Button } from 'antd';
 import { FormikDebug } from '@jbuschke/formik-antd';
 import { AntSelect } from '../AntField';
+import Confirm from '../Confirm';
+import { validateAddApprovalRequest } from '../../validation/validation';
 
 const ApprovalForm = (props) => {
-  const { data, approverList } = props;
+  const { data, approverList, onSubmitRequest } = props;
   return (
     <Formik
       initialValues={{
-        id: data.id,
+        price_id: data.price_id,
         approver: '',
         method: 'LAN',
       }}
+      onSubmit={(values, { setSubmitting }) => Confirm(onSubmitRequest, setSubmitting, values)}
+      validationSchema={validateAddApprovalRequest}
     >
       {({
         values, isSubmitting, handleSubmit, handleReset,
@@ -52,6 +56,7 @@ const ApprovalForm = (props) => {
 ApprovalForm.propTypes = {
   data: PropTypes.objectOf(PropTypes.any).isRequired,
   approverList: PropTypes.arrayOf(PropTypes.object).isRequired,
+  onSubmitRequest: PropTypes.func.isRequired,
 }
 
 export default ApprovalForm

@@ -5,6 +5,7 @@ import {
   Table,
   Tooltip,
   Button,
+  Icon,
 } from 'antd';
 import PropTypes from 'prop-types';
 
@@ -47,6 +48,28 @@ const PurchaseRequestPriceTable = (props) => {
           />
         </Tooltip>
       ),
+      width: '2%',
+    },
+    {
+      key: 'deleteBtn',
+      render: (data) => {
+        if (data.status === 'APPROVED'
+          || data.status === 'REJECTED') return <Icon type="stop" className="bl-cl" />
+
+        return (
+          <Tooltip
+            placement="right"
+            title="Delete record"
+          >
+            <Button
+              onClick={() => openModal(data, 'pr')}
+              size="small"
+              icon="delete"
+              className="red-cl"
+            />
+          </Tooltip>
+        )
+      },
       width: '2%',
     },
     {

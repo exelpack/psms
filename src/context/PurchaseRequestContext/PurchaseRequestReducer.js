@@ -1,7 +1,8 @@
 export const GET_PR = 'GET_PR';
 export const GET_PRPRICE = 'GET_PRPRICE';
 export const GET_SUPPLIER = 'GET_SUPPLIER';
-export const ADDEDIT_PRPRICE = 'ADDEDIT_PRPRICE';
+export const ADD_PRPRICE = 'ADD_PRPRICE';
+export const EDIT_PRPRICE = 'EDIT_PRPRICE';
 
 export const reducer = (state = {}, action) => {
   const { payload, type } = action;
@@ -19,13 +20,24 @@ export const reducer = (state = {}, action) => {
       prPriceList: payload.prPriceList,
       prPriceListLength: payload.prPriceListLength,
     }
-  case ADDEDIT_PRPRICE:
+  case ADD_PRPRICE:
     return {
       ...state,
       prList: [
         ...state.prList.slice(0, state.prList.findIndex((pr) => pr.id === payload.newPr.id)),
         { ...payload.newPr },
         ...state.prList.slice(state.prList.findIndex((pr) => pr.id === payload.newPr.id) + 1),
+      ],
+    }
+  case EDIT_PRPRICE:
+    return {
+      ...state,
+      prPriceList: [
+        ...state.prPriceList.slice(0,
+          state.prPriceList.findIndex((pr) => pr.id === payload.newPr.id)),
+        { ...payload.newPr },
+        ...state.prPriceList.slice(state.prPriceList.findIndex((pr) => pr.id === payload.newPr.id)
+          + 1),
       ],
     }
   default:

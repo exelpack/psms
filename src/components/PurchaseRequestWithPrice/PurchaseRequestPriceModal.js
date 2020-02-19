@@ -10,6 +10,7 @@ import {
   Row,
   Col,
   Button,
+  notification,
 } from 'antd';
 import PropTypes from 'prop-types';
 import { PrContext } from '../../context/PurchaseRequestContext/PurchaseRequestContext';
@@ -20,20 +21,69 @@ const ApprovalForm = lazy(() => import('./ApprovalForm'));
 
 const PurchaseRequestPriceModal = (props) => {
   const { data, visible, closeModal } = props;
-  const { fetchApprovalList } = useContext(PrContext);
+  const { fetchApprovalList, createApprovalRequest, deleteApprovalRequest } = useContext(PrContext);
   const { setLoading } = useContext(Utils);
   const [approvalDetails, setApprovalDetails] = useState({ approvalList: [], approverList: [] });
   const [showForm, setShowForm] = useState(false);
-
   useEffect(() => {
     if (data.status !== 'APPROVED' || data.status !== 'REJECTED') {
-      fetchApprovalList(setLoading, data.id)
+      fetchApprovalList(setLoading, data.price_id)
         .then((res) => {
           const { approvalList, approverList } = res;
           setApprovalDetails({ approvalList, approverList });
         })
     }
   }, []);
+
+  const submitLanType = (values, setSubmitting) => createApprovalRequest(values)
+    .then((res) => {
+      const { newApprovalRequest } = res;
+      setApprovalDetails({
+        ...approvalDetails,
+        approvalList: [
+          newApprovalRequest,
+          ...approvalDetails.approvalList,
+        ],
+      })
+      setLoading(false);
+      setSubmitting(false);
+      setShowForm(false);
+    })
+    .catch(() => {
+      setLoading(false);
+      setSubmitting(false);
+    })
+
+  const onSubmitRequest = (values, setSubmitting) => {
+    setLoading(true);
+    if (values.method === 'ONLINE') {
+      if (navigator.onLine) {
+        console.log('You have an internet')
+      } else {
+        notification.error({ message: 'No internet connection' });
+        setSubmitting(false);
+        setLoading(false);
+      }
+    } else submitLanType(values, setSubmitting);
+
+  }
+
+  const onDeleteRequest = (id) => {
+    setLoading(true);
+    deleteApprovalRequest(id)
+      .then(() => {
+        const { approvalList } = approvalDetails;
+        const copyApprovalList = approvalList;
+        const approvalIndex = copyApprovalList.findIndex((list) => list.id === id);
+        copyApprovalList.splice(approvalIndex, 1);
+        setApprovalDetails({
+          ...approvalDetails,
+          approvalList: copyApprovalList,
+        })
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }
   return (
     <Modal
       title="APPROVAL REQUEST LIST"
@@ -53,6 +103,7 @@ const PurchaseRequestPriceModal = (props) => {
               <ApprovalForm
                 data={data}
                 approverList={approvalDetails.approverList}
+                onSubmitRequest={onSubmitRequest}
               />
             </Suspense>
           </Col>
@@ -79,6 +130,7 @@ const PurchaseRequestPriceModal = (props) => {
           <Suspense fallback={<div>Loading table...</div>}>
             <ApprovalTable
               approvalList={approvalDetails.approvalList}
+              onDeleteRequest={onDeleteRequest}
             />
           </Suspense>
         </Col>
