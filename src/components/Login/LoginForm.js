@@ -1,3 +1,5 @@
+/* eslint-disable no-param-reassign */
+/* eslint-disable consistent-return */
 import React, { useState, useContext } from 'react';
 
 import * as Yup from 'yup';
@@ -16,7 +18,8 @@ const defaultValues = {
   password: '',
 };
 
-const SubmitHandler = (values, setSubmitting, setValues, submitCount, addSubmitCount, setLoading) => {
+const SubmitHandler = (values, setSubmitting,
+  setValues, submitCount, addSubmitCount, setLoading) => {
   if (submitCount[values.username] && submitCount[values.username] > 2) {
     notification.error({
       message: 'You have tried 3 times',
@@ -81,7 +84,8 @@ function LoginForm() {
   return (
     <Formik
       validationSchema={validate}
-      onSubmit={(values, { setSubmitting, setValues }) => SubmitHandler(values, setSubmitting, setValues, submitCount, addSubmitCount, setLoading)}
+      onSubmit={(values, { setSubmitting, setValues }) => SubmitHandler(values, setSubmitting,
+        setValues, submitCount, addSubmitCount, setLoading)}
       initialValues={defaultValues}
     >
       {({ values, isSubmitting }) => (

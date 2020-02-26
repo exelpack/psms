@@ -11,9 +11,7 @@ const PurchaseRequestDetails = (props) => {
       itemDesc,
       partNum,
       poQty,
-      unitprice,
       currency,
-      totalAmt,
       jo,
       joQty,
       dateNeeded,
@@ -31,19 +29,12 @@ const PurchaseRequestDetails = (props) => {
     >
       <Item label="Purchase order">{po}</Item>
       <Item label="Code">{code}</Item>
-
       <Item label="Item description" span={2}>{itemDesc}</Item>
-
       <Item label="Part number">{partNum}</Item>
-      <Item label="Currency">{currency}</Item>
-
-      <Item label="Quantity">{poQty}</Item>
       <Item label="Job order">{jo}</Item>
-
-      <Item label="Unit price">{unitprice}</Item>
+      <Item label="Quantity">{poQty}</Item>
       <Item label="Job order qty.">{joQty}</Item>
-
-      <Item label="Total amount">{totalAmt}</Item>
+      <Item label="Currency">{currency}</Item>
       <Item label="Date needed">{dateNeeded}</Item>
     </Descriptions>
   )

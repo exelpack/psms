@@ -3,6 +3,7 @@ export const GET_PRPRICE = 'GET_PRPRICE';
 export const GET_SUPPLIER = 'GET_SUPPLIER';
 export const ADD_PRPRICE = 'ADD_PRPRICE';
 export const EDIT_PRPRICE = 'EDIT_PRPRICE';
+export const DELETE_PRPRICE = 'DELETE_PRPRICE';
 
 export const reducer = (state = {}, action) => {
   const { payload, type } = action;
@@ -39,6 +40,11 @@ export const reducer = (state = {}, action) => {
         ...state.prPriceList.slice(state.prPriceList.findIndex((pr) => pr.id === payload.newPr.id)
           + 1),
       ],
+    }
+  case DELETE_PRPRICE:
+    return {
+      ...state,
+      prPriceList: state.prPriceList.filter((pr) => pr.price_id !== payload.id),
     }
   default:
     return state;

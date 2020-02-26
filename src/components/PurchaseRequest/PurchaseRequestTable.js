@@ -38,6 +38,7 @@ const PurchaseRequestTable = (props) => {
         return <Icon type="stop" className="bl-cl" />
       },
       width: '2%',
+      align: 'center',
     },
     {
       key: 'status',

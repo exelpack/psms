@@ -65,7 +65,6 @@ const PurchaseRequestPriceModal = (props) => {
         setLoading(false);
       }
     } else submitLanType(values, setSubmitting);
-
   }
 
   const onDeleteRequest = (id) => {
@@ -118,7 +117,7 @@ const PurchaseRequestPriceModal = (props) => {
               CLOSE FORM
             </Button>
           )}
-          {!showForm && (data.status !== 'APPROVED' || data.status !== 'REJECTED') && (
+          {!showForm && (data.status !== 'APPROVED' && data.status !== 'REJECTED') && (
             <Button
               className="bl-cl"
               icon="form"

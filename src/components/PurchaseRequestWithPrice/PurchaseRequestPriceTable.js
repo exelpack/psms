@@ -6,13 +6,19 @@ import {
   Tooltip,
   Button,
   Icon,
+  Badge,
 } from 'antd';
 import PropTypes from 'prop-types';
+import Confirm from '../Confirm';
 
 const PurchaseRequestPriceTable = (props) => {
   const {
     prList,
     openModal,
+    deletePrPrice,
+    setLoading,
+    isSelecting,
+    setSelectedRows,
   } = props;
 
   const columns = [
@@ -23,15 +29,18 @@ const PurchaseRequestPriceTable = (props) => {
           placement="right"
           title="View approval request/s"
         >
-          <Button
-            onClick={() => openModal(data, 'approval')}
-            size="small"
-            icon="file-done"
-            className="bl-cl"
-          />
+          <Badge dot={data.approvalRequestCount > 0}>
+            <Button
+              onClick={() => openModal(data, 'approval')}
+              size="small"
+              icon="file-done"
+              className="bl-cl"
+            />
+          </Badge>
         </Tooltip>
       ),
       width: '2%',
+      align: 'center',
     },
     {
       key: 'funcBtn',
@@ -49,6 +58,7 @@ const PurchaseRequestPriceTable = (props) => {
         </Tooltip>
       ),
       width: '2%',
+      align: 'center',
     },
     {
       key: 'deleteBtn',
@@ -62,7 +72,7 @@ const PurchaseRequestPriceTable = (props) => {
             title="Delete record"
           >
             <Button
-              onClick={() => openModal(data, 'pr')}
+              onClick={() => Confirm(deletePrPrice, null, data.price_id, setLoading)}
               size="small"
               icon="delete"
               className="red-cl"
@@ -71,6 +81,7 @@ const PurchaseRequestPriceTable = (props) => {
         )
       },
       width: '2%',
+      align: 'center',
     },
     {
       key: 'status',
@@ -95,7 +106,9 @@ const PurchaseRequestPriceTable = (props) => {
       ],
       onFilter: (value, record) => record.status.indexOf(value) === 0,
       render: (data) => {
-        const color = data.status === 'PENDING' ? '#27ae60' : '#218c74';
+        let color = '#27ae60';
+        if (data.status === 'APPROVED') color = '#218c74';
+        else if (data.status === 'REJECTED') color = '#c0392b';
         return <div style={{ color, fontWeight: 750 }}>{data.status}</div>
       },
       sorter: (a, b) => {
@@ -146,6 +159,17 @@ const PurchaseRequestPriceTable = (props) => {
       },
     },
     {
+      key: 'supplierLabel',
+      title: 'Supplier',
+      dataIndex: 'supplierLabel',
+      align: 'center',
+      sorter: (a, b) => {
+        const A = a.supplierLabel ? a.supplierLabel : '';
+        const B = b.supplierLabel ? b.supplierLabel : '';
+        return A.localeCompare(B);
+      },
+    },
+    {
       key: 'date',
       title: 'Date',
       dataIndex: 'date',
@@ -178,7 +202,14 @@ const PurchaseRequestPriceTable = (props) => {
         return moment(A).unix() - moment(B).unix();
       },
     },
-  ]
+  ];
+
+  const rowSelection = {
+    onChange: (selectedRows, selectedRowsData) => setSelectedRows(selectedRowsData),
+    getCheckboxProps: (record) => ({
+      disabled: record.status !== 'APPROVED', // Column configuration not to be checked
+    }),
+  }
 
   return (
     <Table
@@ -186,6 +217,7 @@ const PurchaseRequestPriceTable = (props) => {
         fontSize: 12,
         overflowX: 'auto',
       }}
+      rowSelection={isSelecting ? rowSelection : null}
       columns={columns}
       dataSource={prList}
       size="small"
@@ -203,6 +235,10 @@ const PurchaseRequestPriceTable = (props) => {
 PurchaseRequestPriceTable.propTypes = {
   prList: PropTypes.arrayOf(PropTypes.object).isRequired,
   openModal: PropTypes.func.isRequired,
+  deletePrPrice: PropTypes.func.isRequired,
+  setLoading: PropTypes.func.isRequired,
+  isSelecting: PropTypes.bool.isRequired,
+  setSelectedRows: PropTypes.func.isRequired,
 }
 
 export default PurchaseRequestPriceTable;

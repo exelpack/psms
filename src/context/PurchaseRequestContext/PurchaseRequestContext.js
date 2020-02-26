@@ -7,6 +7,7 @@ import {
   GET_PRPRICE,
   ADD_PRPRICE,
   EDIT_PRPRICE,
+  DELETE_PRPRICE,
 } from './PurchaseRequestReducer';
 import { headers } from '../../config/token';
 import { displayErrors, displayNotification } from '../../config/display';
@@ -117,6 +118,27 @@ function PurchaseRequestContext({ children }) {
       })
   }
 
+  const deletePrPrice = (id, setLoading) => {
+    setLoading(true);
+
+    Axios.delete(`${API}psms/pr/${id}`, headers())
+      .then((res) => {
+        const { message } = res.data;
+        dispatch({
+          type: DELETE_PRPRICE,
+          payload: {
+            id,
+          },
+        })
+        displayNotification('success', message);
+        setLoading(false);
+      })
+      .catch((err) => {
+        displayErrors(err);
+        setLoading(false);
+      })
+  }
+
   const fetchApprovalList = async (setLoading, id) => {
     setLoading(true);
 
@@ -125,8 +147,7 @@ function PurchaseRequestContext({ children }) {
       const { approvalList, approverList } = res.data;
       setLoading(false);
       return { approvalList, approverList };
-    }
-    catch (err) {
+    } catch (err) {
       displayErrors(err);
       setLoading(false);
       throw new Error('Error on server')
@@ -162,7 +183,6 @@ function PurchaseRequestContext({ children }) {
       throw new Error('Error');
     })
 
-
   return (
     <PrContext.Provider
       value={{
@@ -172,6 +192,7 @@ function PurchaseRequestContext({ children }) {
         getPrDetails,
         getItemSupplierPrice,
         addEditPriceToPr,
+        deletePrPrice,
         fetchApprovalList,
         createApprovalRequest,
         deleteApprovalRequest,
