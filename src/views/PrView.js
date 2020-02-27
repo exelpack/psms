@@ -24,7 +24,11 @@ const PurchaseOrderModal = React.lazy(() => import('../components/PurchaseOrder/
 const { Option } = Select;
 function PrView() {
   const {
-    prValue, getPrListPrice, getPrDetails, deletePrPrice,
+    prValue,
+    getPrListPrice,
+    getPrDetails,
+    deletePrPrice,
+    getPrDetailsForPO,
   } = useContext(PrContext);
   const { setLoading } = useContext(Utils);
 
@@ -45,7 +49,7 @@ function PrView() {
   }
 
   const checkifSameSupplier = () => {
-    const newModalData = selectedRows.map((row) => row.customer);
+    const newModalData = selectedRows.map((row) => row.supplier);
     return newModalData.every((row) => row === newModalData[0])
   }
 
@@ -106,7 +110,7 @@ function PrView() {
                   openModal(selectedRows, 'po');
                 } else {
                   notification.warning({
-                    description: 'You can only create multiple purchase order with same supplier',
+                    description: 'You can only create purchase order with same supplier',
                     message: 'Warning',
                   });
                 }
@@ -170,6 +174,7 @@ function PrView() {
             visible={modalData.visible}
             data={modalData.data}
             closeModal={closeModal}
+            getPrDetailsForPO={getPrDetailsForPO}
           />
         </Suspense>
       )}

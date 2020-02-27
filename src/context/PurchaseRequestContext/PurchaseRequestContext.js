@@ -183,6 +183,21 @@ function PurchaseRequestContext({ children }) {
       throw new Error('Error');
     })
 
+  const getPrDetailsForPO = async (prsID) => {
+    try {
+      const res = await Axios.post(`${API}psms/po/preview`, { prsID }, headers());
+      const {
+        poSeries, prNumbers, supplierDetails, poItems,
+      } = res.data;
+      return {
+        poSeries, prNumbers, supplierDetails, poItems,
+      };
+    } catch (err) {
+      displayErrors(err);
+      return new Error('Server error');
+    }
+  }
+
   return (
     <PrContext.Provider
       value={{
@@ -196,6 +211,7 @@ function PurchaseRequestContext({ children }) {
         fetchApprovalList,
         createApprovalRequest,
         deleteApprovalRequest,
+        getPrDetailsForPO,
       }}
     >
       {children}
