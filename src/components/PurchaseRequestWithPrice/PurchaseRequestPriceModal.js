@@ -26,7 +26,7 @@ const PurchaseRequestPriceModal = (props) => {
   const [approvalDetails, setApprovalDetails] = useState({ approvalList: [], approverList: [] });
   const [showForm, setShowForm] = useState(false);
   useEffect(() => {
-    if (data.status !== 'APPROVED' || data.status !== 'REJECTED') {
+    if (data.status !== 'APPROVED' || data.status !== 'REJECTED' || data.status !== 'WITH PO') {
       fetchApprovalList(setLoading, data.price_id)
         .then((res) => {
           const { approvalList, approverList } = res;
@@ -117,7 +117,9 @@ const PurchaseRequestPriceModal = (props) => {
               CLOSE FORM
             </Button>
           )}
-          {!showForm && (data.status !== 'APPROVED' && data.status !== 'REJECTED') && (
+          {!showForm && (data.status !== 'APPROVED'
+            && data.status !== 'REJECTED'
+            && data.status !== 'WITH PO') && (
             <Button
               className="bl-cl"
               icon="form"

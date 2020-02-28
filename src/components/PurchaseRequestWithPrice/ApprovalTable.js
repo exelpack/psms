@@ -1,5 +1,10 @@
 import React from 'react';
-import { Table, Tooltip, Button, Icon } from 'antd';
+import {
+  Table,
+  Tooltip,
+  Button,
+  Icon,
+} from 'antd';
 import PropTypes from 'prop-types';
 import Confirm from '../Confirm';
 

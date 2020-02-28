@@ -4,6 +4,7 @@ export const GET_SUPPLIER = 'GET_SUPPLIER';
 export const ADD_PRPRICE = 'ADD_PRPRICE';
 export const EDIT_PRPRICE = 'EDIT_PRPRICE';
 export const DELETE_PRPRICE = 'DELETE_PRPRICE';
+export const ADD_PO = 'ADD_PO';
 
 export const reducer = (state = {}, action) => {
   const { payload, type } = action;
@@ -45,6 +46,18 @@ export const reducer = (state = {}, action) => {
     return {
       ...state,
       prPriceList: state.prPriceList.filter((pr) => pr.price_id !== payload.id),
+    }
+  case ADD_PO:
+    return {
+      ...state,
+      prPriceList: state.prPriceList.map((pr) => {
+        if (payload.addedIDs.includes(pr.price_id)) {
+          return {
+            ...pr,
+            status: 'WITH PO',
+          }
+        } return pr;
+      }),
     }
   default:
     return state;

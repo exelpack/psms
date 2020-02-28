@@ -29,6 +29,7 @@ function PrView() {
     getPrDetails,
     deletePrPrice,
     getPrDetailsForPO,
+    addPurchaseOrderToPR,
   } = useContext(PrContext);
   const { setLoading } = useContext(Utils);
 
@@ -51,6 +52,11 @@ function PrView() {
   const checkifSameSupplier = () => {
     const newModalData = selectedRows.map((row) => row.supplier);
     return newModalData.every((row) => row === newModalData[0])
+  }
+
+  const onCancelSelectingPO = () => {
+    setIsSelecting(false);
+    setSelectedRows([])
   }
 
   return (
@@ -124,10 +130,7 @@ function PrView() {
               Create purchase order
             </Button>
             <Button
-              onClick={() => {
-                setIsSelecting(false);
-                setSelectedRows([]);
-              }}
+              onClick={onCancelSelectingPO}
               className="red-cl"
               style={{ marginRight: 5, marginBottom: 5 }}
               icon="close-circle"
@@ -175,6 +178,9 @@ function PrView() {
             data={modalData.data}
             closeModal={closeModal}
             getPrDetailsForPO={getPrDetailsForPO}
+            addPurchaseOrderToPR={addPurchaseOrderToPR}
+            setLoading={setLoading}
+            onCancelSelectingPO={onCancelSelectingPO}
           />
         </Suspense>
       )}

@@ -8,6 +8,7 @@ import {
   Descriptions,
   Spin,
 } from 'antd';
+
 const Item = Descriptions;
 
 const PurchaseOrderModal = (props) => {
@@ -16,6 +17,9 @@ const PurchaseOrderModal = (props) => {
     data,
     closeModal,
     getPrDetailsForPO,
+    addPurchaseOrderToPR,
+    setLoading,
+    onCancelSelectingPO,
   } = props;
   const [values, setValues] = useState({
     poSeries: '',
@@ -28,7 +32,7 @@ const PurchaseOrderModal = (props) => {
     getPrDetailsForPO(prsID)
       .then((res) => setValues({ ...res }))
   }, []);
-  const { 
+  const {
     poItems, supplierDetails, poSeries, prNumbers,
   } = values;
   return (
@@ -38,6 +42,15 @@ const PurchaseOrderModal = (props) => {
       title="Create purchase order"
       width="60%"
       okText="Submit"
+      onOk={() => addPurchaseOrderToPR(
+        {
+          poSeries,
+          prsID: data.map((pr) => pr.price_id),
+        },
+        setLoading,
+        onCancelSelectingPO,
+        closeModal,
+      )}
     >
       <Spin spinning={poSeries === ''}>
         <div
@@ -143,6 +156,9 @@ PurchaseOrderModal.propTypes = {
   visible: PropTypes.bool.isRequired,
   closeModal: PropTypes.func.isRequired,
   getPrDetailsForPO: PropTypes.func.isRequired,
+  addPurchaseOrderToPR: PropTypes.func.isRequired,
+  setLoading: PropTypes.func.isRequired,
+  onCancelSelectingPO: PropTypes.func.isRequired,
 }
 
 export default PurchaseOrderModal
