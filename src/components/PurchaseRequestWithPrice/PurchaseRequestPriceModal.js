@@ -7,9 +7,6 @@ import React, {
 } from 'react';
 import {
   Modal,
-  Row,
-  Col,
-  Button,
   notification,
 } from 'antd';
 import PropTypes from 'prop-types';
@@ -23,16 +20,13 @@ const PurchaseRequestPriceModal = (props) => {
   const { data, visible, closeModal } = props;
   const { fetchApprovalList, createApprovalRequest, deleteApprovalRequest } = useContext(PrContext);
   const { setLoading } = useContext(Utils);
-  const [approvalDetails, setApprovalDetails] = useState({ approvalList: [], approverList: [] });
-  const [showForm, setShowForm] = useState(false);
+  const [approvalDetails, setApprovalDetails] = useState({ approvalList: {}, approverList: [] });
   useEffect(() => {
-    if (data.status !== 'APPROVED' || data.status !== 'REJECTED') {
-      fetchApprovalList(setLoading, data.price_id)
-        .then((res) => {
-          const { approvalList, approverList } = res;
-          setApprovalDetails({ approvalList, approverList });
-        })
-    }
+    fetchApprovalList(setLoading, data.price_id)
+      .then((res) => {
+        const { approvalList, approverList } = res;
+        setApprovalDetails({ approvalList, approverList });
+      })
   }, []);
 
   const submitLanType = (values, setSubmitting) => createApprovalRequest(values)
@@ -40,14 +34,13 @@ const PurchaseRequestPriceModal = (props) => {
       const { newApprovalRequest } = res;
       setApprovalDetails({
         ...approvalDetails,
-        approvalList: [
-          newApprovalRequest,
-          ...approvalDetails.approvalList,
-        ],
+        approvalList: {
+          ...newApprovalRequest,
+        },
       })
       setLoading(false);
       setSubmitting(false);
-      setShowForm(false);
+      closeModal();
     })
     .catch(() => {
       setLoading(false);
@@ -71,15 +64,8 @@ const PurchaseRequestPriceModal = (props) => {
     setLoading(true);
     deleteApprovalRequest(id)
       .then(() => {
-        const { approvalList } = approvalDetails;
-        const copyApprovalList = approvalList;
-        const approvalIndex = copyApprovalList.findIndex((list) => list.id === id);
-        copyApprovalList.splice(approvalIndex, 1);
-        setApprovalDetails({
-          ...approvalDetails,
-          approvalList: copyApprovalList,
-        })
         setLoading(false);
+        closeModal();
       })
       .catch(() => setLoading(false));
   }
@@ -87,53 +73,29 @@ const PurchaseRequestPriceModal = (props) => {
     <Modal
       title="APPROVAL REQUEST LIST"
       visible={visible}
-      style={{
-        top: 20,
-        transition: 'width 100ms',
-      }}
+      style={{ top: 20 }}
       onCancel={closeModal}
       footer={null}
-      width={showForm ? '80%' : '65%'}
+      width="40%"
     >
-      <Row gutter={8}>
-        {showForm && (
-          <Col lg={{ span: 8 }}>
-            <Suspense fallback={<div>Loading form...</div>}>
-              <ApprovalForm
-                data={data}
-                approverList={approvalDetails.approverList}
-                onSubmitRequest={onSubmitRequest}
-              />
-            </Suspense>
-          </Col>
-        )}
-        <Col lg={{ span: showForm ? 16 : 24 }}>
-          {showForm && (
-            <Button
-              className="red-cl"
-              icon="close-circle"
-              onClick={() => setShowForm(false)}
-            >
-              CLOSE FORM
-            </Button>
-          )}
-          {!showForm && (data.status !== 'APPROVED' && data.status !== 'REJECTED') && (
-            <Button
-              className="bl-cl"
-              icon="form"
-              onClick={() => setShowForm(true)}
-            >
-              ADD REQUEST
-            </Button>
-          )}
-          <Suspense fallback={<div>Loading table...</div>}>
+      {!Object.prototype.hasOwnProperty.call(approvalDetails.approvalList, 'id')
+        ? (
+          <Suspense fallback={<div>Loading form...</div>}>
+            <ApprovalForm
+              data={data}
+              approverList={approvalDetails.approverList}
+              onSubmitRequest={onSubmitRequest}
+            />
+          </Suspense>
+        )
+        : (
+          <Suspense fallback={<div>Loading details...</div>}>
             <ApprovalTable
               approvalList={approvalDetails.approvalList}
               onDeleteRequest={onDeleteRequest}
             />
           </Suspense>
-        </Col>
-      </Row>
+        )}
     </Modal>
   )
 }

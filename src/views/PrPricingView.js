@@ -13,6 +13,7 @@ import { Utils } from '../context/UtilsContext';
 
 import searchArray from '../components/searchArray';
 import PurchaseRequestTable from '../components/PurchaseRequest/PurchaseRequestTable';
+import Filter from '../components/Filter/Filter';
 
 const PurchaseRequestModal = React.lazy(() => import('../components/PurchaseRequest/PurchaseRequestModal'));
 const { Option } = Select;
@@ -21,52 +22,29 @@ function PrPricingView() {
   const { prValue, getPrList, getPrDetails } = useContext(PrContext);
   const { setLoading } = useContext(Utils);
 
+  const [filter, setFilter] = useState({
+    search: '',
+    throttle: 500,
+  });
   useEffect(() => getPrList(setLoading, 1000), []);
-  const [search, setSearch] = useState('');
   const [modalData, setModalData] = useState({ data: {}, visible: false });
-  const [throttle, setThrottle] = useState(500);
   const { prList } = prValue;
 
-  const filteredPrList = searchArray(search, prList, ['prNum', 'joNum', 'poNum']);
+  const filteredPrList = searchArray(filter.search, prList, ['prNum', 'joNum', 'poNum']);
   // modal
   const openModal = (data) => setModalData({ visible: true, data });
   const closeModal = () => setModalData({ visible: false, data: {} });
+  const refreshContent = (val = filter.throttle) => getPrList(setLoading, val)
 
   return (
     <>
       <br />
       <h2>PURCHASE REQUEST LIST</h2>
-      <Input.Search
-        style={{ margin: '10px 5px 10px 0', width: '30%' }}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search PO, PR, JO"
+      <Filter
+        filter={filter}
+        setFilter={setFilter}
+        refreshContent={refreshContent}
       />
-      <Tooltip title="Number of records from database" placement="right">
-        <Select
-          defaultValue={500}
-          onChange={(val) => {
-            getPrList(setLoading, val);
-            setThrottle(val);
-          }}
-          style={{ marginRight: '10px', width: '15%' }}
-        >
-          <Option value={500}>500 records</Option>
-          <Option value={1000}>1000 records</Option>
-          <Option value={2000}>2000 records</Option>
-          <Option value={5000}>5000 records</Option>
-          <Option value={10000}>10000 records</Option>
-          <Option value={999999}>All records</Option>
-        </Select>
-      </Tooltip>
-      <Tooltip title="Refresh content" placement="right">
-        <Button
-          onClick={() => getPrList(setLoading, throttle)}
-          shape="circle"
-          className="bl-cl"
-          style={{ marginRight: 5 }}
-          icon="sync"
-        />
-      </Tooltip>
       <PurchaseRequestTable
         prList={filteredPrList}
         openModal={openModal}

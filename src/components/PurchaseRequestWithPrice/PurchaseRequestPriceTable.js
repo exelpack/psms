@@ -23,13 +23,31 @@ const PurchaseRequestPriceTable = (props) => {
 
   const columns = [
     {
+      key: 'printBtn',
+      render: (data) => (
+        <Tooltip
+          placement="right"
+          title="Print purchase request"
+        >
+          <Button
+            onClick={() => console.log('print')}
+            size="small"
+            icon="printer"
+            className="bl-cl"
+          />
+        </Tooltip>
+      ),
+      width: '2%',
+      align: 'center',
+    },
+    {
       key: 'requestBtn',
       render: (data) => (
         <Tooltip
           placement="right"
           title="View approval request/s"
         >
-          <Badge dot={data.approvalRequestCount > 0}>
+          <Badge dot={!!data.hasRequest}>
             <Button
               onClick={() => openModal(data, 'approval')}
               size="small"
@@ -63,8 +81,8 @@ const PurchaseRequestPriceTable = (props) => {
     {
       key: 'deleteBtn',
       render: (data) => {
-        if (data.status === 'APPROVED'
-          || data.status === 'REJECTED') return <Icon type="stop" className="bl-cl" />
+        if (data.status === 'REJECTED'
+          || data.status === 'WITH PO') return <Icon type="stop" className="bl-cl" />
 
         return (
           <Tooltip
@@ -103,11 +121,15 @@ const PurchaseRequestPriceTable = (props) => {
           text: 'REJECTED',
           value: 'REJECTED',
         },
+        {
+          text: 'WITH PO',
+          value: 'WITH PO',
+        },
       ],
       onFilter: (value, record) => record.status.indexOf(value) === 0,
       render: (data) => {
         let color = '#27ae60';
-        if (data.status === 'APPROVED') color = '#218c74';
+        if (data.status === 'APPROVED' || data.status === 'WITH PO') color = '#218c74';
         else if (data.status === 'REJECTED') color = '#c0392b';
         return <div style={{ color, fontWeight: 750 }}>{data.status}</div>
       },

@@ -5,9 +5,6 @@ import React, {
   Suspense,
 } from 'react';
 import {
-  Input,
-  Select,
-  Tooltip,
   Button,
   notification,
 } from 'antd';
@@ -17,30 +14,35 @@ import { Utils } from '../context/UtilsContext';
 
 import searchArray from '../components/searchArray';
 import PurchaseRequestPriceTable from '../components/PurchaseRequestWithPrice/PurchaseRequestPriceTable';
+import Filter from '../components/Filter/Filter';
 
 const PurchaseRequestModal = React.lazy(() => import('../components/PurchaseRequest/PurchaseRequestModal'));
 const PurchaseRequestPriceModal = React.lazy(() => import('../components/PurchaseRequestWithPrice/PurchaseRequestPriceModal'));
 const PurchaseOrderModal = React.lazy(() => import('../components/PurchaseOrder/PurchaseOrderModal'));
-const { Option } = Select;
-function PrView() {
+
+const PrView = () => {
   const {
     prValue,
     getPrListPrice,
     getPrDetails,
     deletePrPrice,
     getPrDetailsForPO,
+    addPurchaseOrderToPR,
   } = useContext(PrContext);
   const { setLoading } = useContext(Utils);
 
   useEffect(() => getPrListPrice(setLoading, 1000), []);
-  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState({
+    search: '',
+    throttle: 500,
+  });
   const [modalData, setModalData] = useState({ data: {}, visible: false, type: '' });
   const [isSelecting, setIsSelecting] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
-  const [throttle, setThrottle] = useState(500);
+
   const { prPriceList } = prValue;
 
-  const filteredPrList = searchArray(search, prPriceList, ['prNum', 'joNum', 'poNum']);
+  const filteredPrList = searchArray(filter.search, prPriceList, ['prNum', 'joNum', 'poNum']);
   // modal
   const openModal = (data, type) => setModalData({ visible: true, data, type });
 
@@ -53,43 +55,21 @@ function PrView() {
     return newModalData.every((row) => row === newModalData[0])
   }
 
+  const onCancelSelectingPO = () => {
+    setIsSelecting(false);
+    setSelectedRows([])
+  }
+
+  const refreshContent = (val = filter.throttle) => getPrListPrice(setLoading, val)
   return (
     <>
       <br />
       <h2>PURCHASE REQUEST LIST</h2>
-      <Input.Search
-        style={{ margin: '10px 5px 10px 0', width: '30%' }}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search PO, PR, JO"
+      <Filter
+        filter={filter}
+        setFilter={setFilter}
+        refreshContent={refreshContent}
       />
-      <Tooltip title="Number of records from database" placement="right">
-        <Select
-          defaultValue={500}
-          onChange={(val) => {
-            getPrListPrice(setLoading, val);
-            setThrottle(val);
-          }}
-          style={{ marginRight: '10px', width: '15%' }}
-        >
-          <Option value={500}>500 records</Option>
-          <Option value={1000}>1000 records</Option>
-          <Option value={2000}>2000 records</Option>
-          <Option value={5000}>5000 records</Option>
-          <Option value={10000}>10000 records</Option>
-          <Option value={999999}>All records</Option>
-        </Select>
-      </Tooltip>
-      <Tooltip title="Refresh content" placement="right">
-        <Button
-          onClick={() => getPrListPrice(setLoading, throttle)}
-          shape="circle"
-          className="bl-cl"
-          style={{ marginRight: 5 }}
-          icon="sync"
-        />
-      </Tooltip>
-      <br />
-
       {!isSelecting
         ? (
           <Button
@@ -124,10 +104,7 @@ function PrView() {
               Create purchase order
             </Button>
             <Button
-              onClick={() => {
-                setIsSelecting(false);
-                setSelectedRows([]);
-              }}
+              onClick={onCancelSelectingPO}
               className="red-cl"
               style={{ marginRight: 5, marginBottom: 5 }}
               icon="close-circle"
@@ -175,6 +152,9 @@ function PrView() {
             data={modalData.data}
             closeModal={closeModal}
             getPrDetailsForPO={getPrDetailsForPO}
+            addPurchaseOrderToPR={addPurchaseOrderToPR}
+            setLoading={setLoading}
+            onCancelSelectingPO={onCancelSelectingPO}
           />
         </Suspense>
       )}

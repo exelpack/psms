@@ -5,10 +5,11 @@ import React, {
 import PropTypes from 'prop-types';
 import {
   Modal,
-  Descriptions,
   Spin,
 } from 'antd';
-const Item = Descriptions;
+import Confirm from '../Confirm';
+import PurchaseOrderDescription from './PurchaseOrderDescription';
+import PurchaseOrderItems from './PurchaseOrderItems';
 
 const PurchaseOrderModal = (props) => {
   const {
@@ -16,6 +17,9 @@ const PurchaseOrderModal = (props) => {
     data,
     closeModal,
     getPrDetailsForPO,
+    addPurchaseOrderToPR,
+    setLoading,
+    onCancelSelectingPO,
   } = props;
   const [values, setValues] = useState({
     poSeries: '',
@@ -28,7 +32,7 @@ const PurchaseOrderModal = (props) => {
     getPrDetailsForPO(prsID)
       .then((res) => setValues({ ...res }))
   }, []);
-  const { 
+  const {
     poItems, supplierDetails, poSeries, prNumbers,
   } = values;
   return (
@@ -38,6 +42,17 @@ const PurchaseOrderModal = (props) => {
       title="Create purchase order"
       width="60%"
       okText="Submit"
+      onOk={() => Confirm(
+        addPurchaseOrderToPR,
+        null,
+        {
+          poSeries,
+          prsID: data.map((pr) => pr.price_id),
+        },
+        setLoading,
+        onCancelSelectingPO,
+        closeModal,
+      )}
     >
       <Spin spinning={poSeries === ''}>
         <div
@@ -50,33 +65,11 @@ const PurchaseOrderModal = (props) => {
         >
           Please double check details before proceeding
         </div>
-        <Descriptions
-          size="small"
-          column={1}
-          bordered
-        >
-          <Item label="Purchase order">
-            {poSeries}
-          </Item>
-          <Item label="Purchase request number/s">
-            {prNumbers}
-          </Item>
-          <Item label="Supplier name">
-            {supplierDetails.supplierName}
-          </Item>
-          <Item label="Address">
-            {supplierDetails.address}
-          </Item>
-          <Item label="TIN">
-            {supplierDetails.tin}
-          </Item>
-          <Item label="Attention to">
-            {supplierDetails.attention}
-          </Item>
-          <Item label="Payment terms">
-            {supplierDetails.paymentTerms}
-          </Item>
-        </Descriptions>
+        <PurchaseOrderDescription
+          poSeries={poSeries}
+          supplierDetails={supplierDetails}
+          prNumbers={prNumbers}
+        />
         <p
           style={{
             fontWeight: 600,
@@ -86,53 +79,9 @@ const PurchaseOrderModal = (props) => {
         >
           List of all items from purchase request
         </p>
-        <table
-          style={{ marginTop: 10 }}
-          className="custom-table"
-          border={1}
-        >
-          <thead>
-            <tr>
-              <th>Code</th>
-              <th>Material specification</th>
-              <th>Unit</th>
-              <th>Quantity</th>
-              <th>Unit price</th>
-              <th>Amount</th>
-              <th>Delivery date</th>
-            </tr>
-          </thead>
-          <tbody>
-            {poItems.map((item) => (
-              <tr key={item.id}>
-                <td>{item.code}</td>
-                <td>{item.materialSpecification}</td>
-                <td>{item.unit}</td>
-                <td>{item.quantity}</td>
-                <td>{item.unitprice}</td>
-                <td>{(item.unitprice * item.quantity).toFixed(2)}</td>
-                <td>{item.deliveryDate}</td>
-              </tr>
-            ))}
-
-            {poItems && poItems.length > 0 && (
-              <tr>
-                <td colSpan="5" />
-                <td>
-                  {poItems.reduce((accu, item) => accu
-                    + (item.quantity * item.unitprice), 0).toFixed(2)}
-                </td>
-                <td />
-              </tr>
-            )}
-
-            {(!poItems || poItems.length < 1) && (
-              <tr>
-                <td colSpan="7">NO RECORD</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+        <PurchaseOrderItems
+          poItems={poItems}
+        />
       </Spin>
     </Modal>
   )
@@ -143,6 +92,9 @@ PurchaseOrderModal.propTypes = {
   visible: PropTypes.bool.isRequired,
   closeModal: PropTypes.func.isRequired,
   getPrDetailsForPO: PropTypes.func.isRequired,
+  addPurchaseOrderToPR: PropTypes.func.isRequired,
+  setLoading: PropTypes.func.isRequired,
+  onCancelSelectingPO: PropTypes.func.isRequired,
 }
 
 export default PurchaseOrderModal

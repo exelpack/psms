@@ -1,106 +1,72 @@
 import React from 'react';
-import { Table, Tooltip, Button, Icon } from 'antd';
+import {
+  Tooltip,
+  Button,
+  Descriptions,
+} from 'antd';
 import PropTypes from 'prop-types';
 import Confirm from '../Confirm';
 
+const { Item } = Descriptions;
 const ApprovalTable = (props) => {
   const { approvalList, onDeleteRequest } = props;
 
-  const columns = [
-    {
-      key: 'cancelRequest',
-      render: (data) => {
-        if (data.isApproved > 0 || data.isRejected > 0) return <Icon type="stop" className="bl-cl" />;
-        return (
-          <Tooltip
-            placement="right"
-            title="Cancel request"
-          >
-            <Button
-              size="small"
-              onClick={() => Confirm(onDeleteRequest, null, data.id)}
-              className="red-cl"
-              icon="delete"
-            />
-          </Tooltip>
-        )
-      },
-      width: '2%',
-    },
-    {
-      key: 'key',
-      title: 'Key',
-      render: (data) => ({
-        props: {
-          style: {
-            maxWidth: '100px',
-          },
-        },
-        children: data.key,
-      }),
-      align: 'center',
-    },
-    {
-      key: 'approver',
-      title: 'Approver',
-      dataIndex: 'approver',
-      align: 'center',
-    },
-    {
-      key: 'otherInfo',
-      title: 'Other Info',
-      dataIndex: 'otherInfo',
-      align: 'center',
-    },
-    {
-      key: 'method',
-      title: 'Method',
-      dataIndex: 'method',
-      align: 'center',
-    },
-    {
-      key: 'status',
-      title: 'Status',
-      render: (data) => {
-        if (data.isApproved > 0) return <div style={{ color: '#218c74', fontWeight: 750 }}>APPROVED</div>
-        if (data.isRejected > 0) return <div style={{ fontWeight: 750 }} className="red-cl">REJECTED</div>
-        return <div style={{ fontWeight: 750 }} className="gr-cl">PENDING</div>;
-      },
-      align: 'center',
-      width: '2%',
-    },
-    {
-      key: 'remarks',
-      title: 'Remarks',
-      dataIndex: 'remarks',
-      align: 'center',
-    },
-    {
-      key: 'date',
-      title: 'Date',
-      dataIndex: 'date',
-      align: 'center',
-    },
-  ]
+  let status = <div style={{ fontWeight: 750 }} className="gr-cl">PENDING</div>
+  let DeleteBtn = (
+    <Tooltip
+      placement="bottom"
+      title="Cancel request"
+    >
+      <Button
+        onClick={() => Confirm(onDeleteRequest, null, approvalList.id)}
+        type="danger"
+        icon="delete"
+        style={{
+          margin: '5px 0',
+        }}
+        block
+      >
+        Cancel request
+      </Button>
+    </Tooltip>
+  )
+  if (approvalList.isApproved > 0) status = <div style={{ color: '#218c74', fontWeight: 750 }}>APPROVED</div>
+  if (approvalList.isRejected) status = <div style={{ fontWeight: 750 }} className="red-cl">REJECTED</div>
+  if (approvalList.isApproved > 0 || approvalList.isRejected > 0) DeleteBtn = null;
 
   return (
-    <Table
-      size="small"
-      columns={columns}
-      dataSource={approvalList}
-      rowKey="id"
-      pagination={false}
-      bodyStyle={{
-        fontSize: 12,
-        overflowX: 'auto',
-      }}
-      bordered
-    />
+    <>
+      <Descriptions
+        size="small"
+        column={1}
+        bordered
+      >
+        <Item label="Approver">
+          {approvalList.approver}
+        </Item>
+        <Item label="Other Info">
+          {approvalList.otherInfo}
+        </Item>
+        <Item label="Method">
+          {approvalList.method}
+        </Item>
+        <Item label="Status">
+          {status}
+        </Item>
+        <Item label="Remarks">
+          {approvalList.remarks}
+        </Item>
+        <Item label="Date">
+          {approvalList.date}
+        </Item>
+      </Descriptions>
+      {DeleteBtn}
+    </>
   )
 }
 
 ApprovalTable.propTypes = {
-  approvalList: PropTypes.arrayOf(PropTypes.object).isRequired,
+  approvalList: PropTypes.objectOf(PropTypes.any).isRequired,
   onDeleteRequest: PropTypes.func.isRequired,
 }
 

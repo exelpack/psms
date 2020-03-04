@@ -8,6 +8,7 @@ import {
   ADD_PRPRICE,
   EDIT_PRPRICE,
   DELETE_PRPRICE,
+  ADD_PO,
 } from './PurchaseRequestReducer';
 import { headers } from '../../config/token';
 import { displayErrors, displayNotification } from '../../config/display';
@@ -48,7 +49,7 @@ function PurchaseRequestContext({ children }) {
 
   const getPrListPrice = (setLoading, recordLimit = 1000) => {
     setLoading(true);
-
+    console.log(recordLimit);
     Axios.get(`${API}psms/prprice?recordCount=${recordLimit}`, headers())
       .then((res) => {
         const { prPriceList, prPriceListLength } = res.data;
@@ -198,6 +199,28 @@ function PurchaseRequestContext({ children }) {
     }
   }
 
+  const addPurchaseOrderToPR = (values, setLoading, onCancelSelectingPO, closeModal) => {
+    setLoading(true);
+
+    Axios.post(`${API}psms/po`, values, headers())
+      .then((res) => {
+        const { addedIDs, message } = res.data;
+        dispatch({
+          type: ADD_PO,
+          payload: {
+            addedIDs,
+          },
+        })
+        displayNotification('success', message);
+        setLoading(false);
+        onCancelSelectingPO();
+        closeModal();
+      }).catch((err) => {
+        displayErrors(err);
+        setLoading(false);
+      })
+  }
+
   return (
     <PrContext.Provider
       value={{
@@ -212,6 +235,7 @@ function PurchaseRequestContext({ children }) {
         createApprovalRequest,
         deleteApprovalRequest,
         getPrDetailsForPO,
+        addPurchaseOrderToPR,
       }}
     >
       {children}
