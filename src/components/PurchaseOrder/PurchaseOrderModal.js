@@ -7,9 +7,14 @@ import {
   Modal,
   Spin,
 } from 'antd';
+<<<<<<< HEAD
 import Confirm from '../Confirm';
 import PurchaseOrderDescription from './PurchaseOrderDescription';
 import PurchaseOrderItems from './PurchaseOrderItems';
+=======
+
+const Item = Descriptions;
+>>>>>>> 8bca9f3f76eb49f98a2268556f4bf78a7fdb4118
 
 const PurchaseOrderModal = (props) => {
   const {
@@ -42,9 +47,13 @@ const PurchaseOrderModal = (props) => {
       title="Create purchase order"
       width="60%"
       okText="Submit"
+<<<<<<< HEAD
       onOk={() => Confirm(
         addPurchaseOrderToPR,
         null,
+=======
+      onOk={() => addPurchaseOrderToPR(
+>>>>>>> 8bca9f3f76eb49f98a2268556f4bf78a7fdb4118
         {
           poSeries,
           prsID: data.map((pr) => pr.price_id),
