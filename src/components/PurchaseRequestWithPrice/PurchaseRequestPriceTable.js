@@ -19,6 +19,7 @@ const PurchaseRequestPriceTable = (props) => {
     setLoading,
     isSelecting,
     setSelectedRows,
+    printPr,
   } = props;
 
   const columns = [
@@ -30,7 +31,7 @@ const PurchaseRequestPriceTable = (props) => {
           title="Print purchase request"
         >
           <Button
-            onClick={() => console.log('print')}
+            onClick={() => printPr(data.price_id, setLoading)}
             size="small"
             icon="printer"
             className="bl-cl"
@@ -192,6 +193,28 @@ const PurchaseRequestPriceTable = (props) => {
       },
     },
     {
+      key: 'currency',
+      title: 'Currency',
+      dataIndex: 'currency',
+      align: 'center',
+      sorter: (a, b) => {
+        const A = a.currency ? a.currency : '';
+        const B = b.currency ? b.currency : '';
+        return A.localeCompare(B);
+      },
+      filters: [
+        {
+          text: 'PHP',
+          value: 'PHP',
+        },
+        {
+          text: 'USD',
+          value: 'USD',
+        },
+      ],
+      onFilter: (value, record) => record.currency.indexOf(value) === 0,
+    },
+    {
       key: 'date',
       title: 'Date',
       dataIndex: 'date',
@@ -248,6 +271,7 @@ const PurchaseRequestPriceTable = (props) => {
         showSizeChanger: true,
         pageSizeOptions: ['10', '25', '50'],
         showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} items`,
+        position: 'both',
       }}
       bordered
     />
@@ -261,6 +285,7 @@ PurchaseRequestPriceTable.propTypes = {
   setLoading: PropTypes.func.isRequired,
   isSelecting: PropTypes.bool.isRequired,
   setSelectedRows: PropTypes.func.isRequired,
+  printPr: PropTypes.func.isRequired,
 }
 
 export default PurchaseRequestPriceTable;

@@ -6,6 +6,7 @@ import { fab } from '@fortawesome/free-brands-svg-icons';
 import { fas } from '@fortawesome/free-solid-svg-icons';
 
 import UtilsContext from './context/UtilsContext';
+import PurchaseOrderContext from './context/PurchaseOrderContext/PurchaseOrderContext';
 import PurchaseRequestContext from './context/PurchaseRequestContext/PurchaseRequestContext';
 
 import Login from './views/Login';
@@ -24,17 +25,19 @@ function App() {
         <Suspense fallback={<div>Loading...</div>}>
           <UtilsContext>
             <PurchaseRequestContext>
-              <Switch>
-                <Route path="/" render={(prop) => <Login {...prop} />} exact />
-                {routes.map((data) => (
-                  <Route
-                    key={data.title}
-                    path={data.path}
-                    render={(prop) => <data.component {...prop} title={data.title} />}
-                  />
-                ))}
-                <Route render={(prop) => <Error {...prop} />} exact />
-              </Switch>
+              <PurchaseOrderContext>
+                <Switch>
+                  <Route path="/" render={(prop) => <Login {...prop} />} exact />
+                  {routes.map((data) => (
+                    <Route
+                      key={data.title}
+                      path={data.path}
+                      render={(prop) => <data.component {...prop} title={data.title} />}
+                    />
+                  ))}
+                  <Route render={(prop) => <Error {...prop} />} exact />
+                </Switch>
+              </PurchaseOrderContext>
             </PurchaseRequestContext>
           </UtilsContext>
         </Suspense>

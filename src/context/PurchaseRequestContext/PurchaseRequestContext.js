@@ -49,7 +49,6 @@ function PurchaseRequestContext({ children }) {
 
   const getPrListPrice = (setLoading, recordLimit = 1000) => {
     setLoading(true);
-    console.log(recordLimit);
     Axios.get(`${API}psms/prprice?recordCount=${recordLimit}`, headers())
       .then((res) => {
         const { prPriceList, prPriceListLength } = res.data;
@@ -221,6 +220,30 @@ function PurchaseRequestContext({ children }) {
       })
   }
 
+  const printPr = (id, setLoading) => {
+    setLoading(true);
+
+    Axios({
+      url: `${API}psms/print/${id}`,
+      method: 'get',
+      responseType: 'blob',
+      ...headers(),
+    })
+      .then((res) => {
+        displayNotification('success', 'File successfully generated');
+        // Create a Blob from the PDF Stream
+        const file = new Blob(
+          [res.data],
+          { type: 'application/pdf' },
+        );
+        // Build a URL from the file
+        const fileURL = URL.createObjectURL(file);
+        // Open the URL on new Window
+        window.open(fileURL);
+        setLoading(false);
+      })
+  }
+
   return (
     <PrContext.Provider
       value={{
@@ -236,6 +259,7 @@ function PurchaseRequestContext({ children }) {
         deleteApprovalRequest,
         getPrDetailsForPO,
         addPurchaseOrderToPR,
+        printPr,
       }}
     >
       {children}

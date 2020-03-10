@@ -28,6 +28,7 @@ const PrView = () => {
     deletePrPrice,
     getPrDetailsForPO,
     addPurchaseOrderToPR,
+    printPr,
   } = useContext(PrContext);
   const { setLoading } = useContext(Utils);
 
@@ -51,8 +52,12 @@ const PrView = () => {
   }
 
   const checkifSameSupplier = () => {
-    const newModalData = selectedRows.map((row) => row.supplier);
-    return newModalData.every((row) => row === newModalData[0])
+    const newModalData = selectedRows.map((row) => ({
+      supplier: row.supplier,
+      currency: row.currency,
+    }));
+    return newModalData.every((row) => row.supplier === newModalData[0].supplier
+      && row.currency === newModalData[0].currency)
   }
 
   const onCancelSelectingPO = () => {
@@ -90,7 +95,7 @@ const PrView = () => {
                   openModal(selectedRows, 'po');
                 } else {
                   notification.warning({
-                    description: 'You can only create purchase order with same supplier',
+                    description: 'You can only create purchase order with same supplier & currency',
                     message: 'Warning',
                   });
                 }
@@ -122,6 +127,7 @@ const PrView = () => {
         setLoading={setLoading}
         isSelecting={isSelecting}
         setSelectedRows={setSelectedRows}
+        printPr={printPr}
       />
 
       {modalData.visible && modalData.type === 'pr' && (
