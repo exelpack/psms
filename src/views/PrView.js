@@ -41,7 +41,7 @@ const PrView = () => {
   const [isSelecting, setIsSelecting] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
 
-  const { prPriceList } = prValue;
+  const { prPriceList, supplierOption } = prValue;
 
   const filteredPrList = searchArray(filter.search, prPriceList, ['prNum', 'joNum', 'poNum']);
   // modal
@@ -128,6 +128,7 @@ const PrView = () => {
         isSelecting={isSelecting}
         setSelectedRows={setSelectedRows}
         printPr={printPr}
+        supplierOption={supplierOption}
       />
 
       {modalData.visible && modalData.type === 'pr' && (

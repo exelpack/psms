@@ -6,6 +6,8 @@ import PropTypes from 'prop-types';
 import Axios from 'axios';
 import {
   GET_PO,
+  DELETE_PO,
+  UPDATE_PO,
   reducer,
 } from './PurchaseOrderReducer';
 import { headers } from '../../config/token';
@@ -17,6 +19,7 @@ const PurchaseOrderContext = ({ children }) => {
   const defaultValue = ({
     poList: [],
     poInvoiceList: [],
+    supplierOption: [],
   });
   const [poValue, dispatch] = useReducer(reducer, defaultValue);
 
@@ -24,11 +27,12 @@ const PurchaseOrderContext = ({ children }) => {
     setLoading(true);
     Axios.get(`${API}psms/po?recordCount=${recordLimit}`, headers())
       .then((res) => {
-        const { poList } = res.data;
+        const { poList, supplierList } = res.data;
         dispatch({
           type: GET_PO,
           payload: {
             poList,
+            supplierList,
           },
         })
         setLoading(false);
@@ -62,9 +66,55 @@ const PurchaseOrderContext = ({ children }) => {
       })
   }
 
-  const cancelPo = (setLoading, id) => {
-    console.log('test');
+  const cancelPo = (id, setLoading) => {
+    setLoading(true);
+    Axios.delete(`${API}psms/po/${id}`, headers())
+      .then((res) => {
+        const { message } = res.data;
+        dispatch({
+          type: DELETE_PO,
+          payload: {
+            id,
+          },
+        })
+        displayNotification('success', message);
+        setLoading(false);
+      })
+      .catch((err) => {
+        displayErrors(err);
+        setLoading(false);
+      })
   }
+
+  const updatePo = (values, setLoading) => {
+    setLoading(true);
+    Axios.put(`${API}psms/po/${values.id}`, values, headers())
+      .then((res) => {
+        const { message, newPo } = res.data;
+        dispatch({
+          type: UPDATE_PO,
+          payload: {
+            newPo,
+          },
+        })
+        displayNotification('success', message);
+        setLoading(false);
+      })
+      .catch((err) => {
+        displayErrors(err);
+        setLoading(false);
+      })
+  }
+
+  const getPoInfo = (id) => Axios.get(`${API}psms/po/${id}`, headers())
+    .then((res) => {
+      const { poItems } = res.data;
+      return poItems;
+    })
+    .catch((err) => {
+      displayErrors(err);
+      return new Error('Something wrong with the server')
+    })
 
   return (
     <PoContext.Provider
@@ -73,6 +123,8 @@ const PurchaseOrderContext = ({ children }) => {
         getPo,
         printPo,
         cancelPo,
+        updatePo,
+        getPoInfo,
       }}
     >
       {children}

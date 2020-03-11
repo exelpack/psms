@@ -20,6 +20,7 @@ const PurchaseRequestPriceTable = (props) => {
     isSelecting,
     setSelectedRows,
     printPr,
+    supplierOption,
   } = props;
 
   const columns = [
@@ -149,6 +150,33 @@ const PurchaseRequestPriceTable = (props) => {
       align: 'center',
     },
     {
+      key: 'pr_num',
+      title: 'Purchase Request',
+      dataIndex: 'prNum',
+      align: 'center',
+      sorter: (a, b) => {
+        const A = a.prNum ? a.prNum : '';
+        const B = b.prNum ? b.prNum : '';
+        return A.localeCompare(B);
+      },
+    },
+    {
+      key: 'supplierLabel',
+      title: 'Supplier',
+      dataIndex: 'supplierLabel',
+      align: 'center',
+      filters: supplierOption.map((supplier) => ({
+        text: supplier.supplierName,
+        value: supplier.id,
+      })),
+      onFilter: (value, record) => record.status.indexOf(value) === 0,
+      sorter: (a, b) => {
+        const A = a.supplierLabel ? a.supplierLabel : '';
+        const B = b.supplierLabel ? b.supplierLabel : '';
+        return A.localeCompare(B);
+      },
+    },
+    {
       key: 'po_num',
       title: 'Purchase Order',
       dataIndex: 'poNum',
@@ -167,28 +195,6 @@ const PurchaseRequestPriceTable = (props) => {
       sorter: (a, b) => {
         const A = a.joNum ? a.joNum : '';
         const B = b.joNum ? b.joNum : '';
-        return A.localeCompare(B);
-      },
-    },
-    {
-      key: 'pr_num',
-      title: 'Purchase Request',
-      dataIndex: 'prNum',
-      align: 'center',
-      sorter: (a, b) => {
-        const A = a.prNum ? a.prNum : '';
-        const B = b.prNum ? b.prNum : '';
-        return A.localeCompare(B);
-      },
-    },
-    {
-      key: 'supplierLabel',
-      title: 'Supplier',
-      dataIndex: 'supplierLabel',
-      align: 'center',
-      sorter: (a, b) => {
-        const A = a.supplierLabel ? a.supplierLabel : '';
-        const B = b.supplierLabel ? b.supplierLabel : '';
         return A.localeCompare(B);
       },
     },
@@ -280,6 +286,7 @@ const PurchaseRequestPriceTable = (props) => {
 
 PurchaseRequestPriceTable.propTypes = {
   prList: PropTypes.arrayOf(PropTypes.object).isRequired,
+  supplierOption: PropTypes.arrayOf(PropTypes.object).isRequired,
   openModal: PropTypes.func.isRequired,
   deletePrPrice: PropTypes.func.isRequired,
   setLoading: PropTypes.func.isRequired,

@@ -10,7 +10,13 @@ import Confirm from '../Confirm';
 
 const PurchaseOrderTable = (props) => {
   const {
-    poList, printPo, cancelPo, setLoading,
+    poList,
+    printPo,
+    cancelPo,
+    setLoading,
+    updatePo,
+    supplierOption,
+    openModal,
   } = props;
   const columns = [
     {
@@ -34,7 +40,9 @@ const PurchaseOrderTable = (props) => {
     {
       key: 'deleteBtn',
       render: (data) => {
-        if (data.status === 'PARTIAL' || data.status === 'DELIVERED') return <Icon type="stop" className="bl-cl" />
+        if (data.quantityDelivered === 'PARTIAL'
+          || data.quantityDelivered > 0
+          || data.status === 'DELIVERED') return <Icon type="stop" className="bl-cl" />
         return (
           <Tooltip
             placement="right"
@@ -42,13 +50,52 @@ const PurchaseOrderTable = (props) => {
           >
             <Button
               size="small"
-              onClick={() => cancelPo(setLoading, data.id)}
+              onClick={() => Confirm(cancelPo, null, data.id, setLoading)}
               icon="delete"
               className="red-cl"
             />
           </Tooltip>
         )
       },
+      width: '2%',
+      align: 'center',
+    },
+    {
+      key: 'markBtn',
+      render: (data) => {
+        if (data.status !== 'PENDING') return <Icon type="stop" className="bl-cl" />
+        return (
+          <Tooltip
+            placement="right"
+            title="Mark as sent to supplier"
+          >
+            <Button
+              size="small"
+              onClick={() => Confirm(updatePo, null, data, setLoading)}
+              icon="check-circle"
+              className="bl-cl"
+            />
+          </Tooltip>
+        )
+      },
+      width: '2%',
+      align: 'center',
+    },
+    {
+      key: 'viewPoDetails',
+      render: (data) => (
+        <Tooltip
+          placement="right"
+          title="View purchase order details"
+        >
+          <Button
+            size="small"
+            onClick={() => openModal(data, 'poinfo')}
+            icon="profile"
+            className="bl-cl"
+          />
+        </Tooltip>
+      ),
       width: '2%',
       align: 'center',
     },
@@ -62,8 +109,8 @@ const PurchaseOrderTable = (props) => {
           value: 'PENDING',
         },
         {
-          text: 'SENT',
-          value: 'SENT',
+          text: 'OPEN',
+          value: 'OPEN',
         },
         {
           text: 'PARTIAL',
@@ -94,6 +141,11 @@ const PurchaseOrderTable = (props) => {
       title: 'Supplier',
       dataIndex: 'supplier',
       align: 'center',
+      filters: supplierOption.map((supplier) => ({
+        text: supplier.supplierName,
+        value: supplier.id,
+      })),
+      onFilter: (value, record) => record.status.indexOf(value) === 0,
       sorter: (a, b) => {
         const A = a.supplier ? a.supplier : '';
         const B = b.supplier ? b.supplier : '';
@@ -121,6 +173,12 @@ const PurchaseOrderTable = (props) => {
         const B = b.prnumbers ? b.prnumbers : '';
         return A.localeCompare(B);
       },
+    },
+    {
+      key: 'total',
+      title: 'Delivered/ Quantity',
+      align: 'center',
+      render: (data) => `${data.quantityDelivered}/${data.totalPoQuantity}`,
     },
     {
       key: 'currency',
@@ -168,8 +226,11 @@ const PurchaseOrderTable = (props) => {
 }
 PurchaseOrderTable.propTypes = {
   poList: PropTypes.arrayOf(PropTypes.object).isRequired,
+  supplierOption: PropTypes.arrayOf(PropTypes.object).isRequired,
   printPo: PropTypes.func.isRequired,
+  updatePo: PropTypes.func.isRequired,
   cancelPo: PropTypes.func.isRequired,
+  openModal: PropTypes.func.isRequired,
   setLoading: PropTypes.func.isRequired,
 }
 export default PurchaseOrderTable

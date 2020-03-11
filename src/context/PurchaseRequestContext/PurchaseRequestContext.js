@@ -22,6 +22,7 @@ function PurchaseRequestContext({ children }) {
     prListLength: 0,
     prPriceList: [],
     prPriceListLength: 0,
+    supplierOption: [],
   }
   const [prValue, dispatch] = useReducer(reducer, defaultValue);
   // functions
@@ -51,13 +52,13 @@ function PurchaseRequestContext({ children }) {
     setLoading(true);
     Axios.get(`${API}psms/prprice?recordCount=${recordLimit}`, headers())
       .then((res) => {
-        const { prPriceList, prPriceListLength } = res.data;
-
+        const { prPriceList, prPriceListLength, supplierList } = res.data;
         dispatch({
           type: GET_PRPRICE,
           payload: {
             prPriceListLength,
             prPriceList,
+            supplierList,
           },
         });
         setLoading(false);
@@ -69,18 +70,14 @@ function PurchaseRequestContext({ children }) {
   }
 
   const getPrDetails = (id) => {
-    const supplierPromise = () => Axios.get(`${API}psms/supplier`, headers());
-    const prDetailsPromise = () => Axios.get(`${API}psms/pr/${id}`, headers());
-
-    return Axios.all([supplierPromise(), prDetailsPromise()])
-      .then(Axios.spread((supplier, prDetails) => {
-        const { supplierList } = supplier.data;
-        const { poJoDetails, prItems } = prDetails.data;
+    Axios.get(`${API}psms/pr/${id}`, headers())
+      .then((res) => {
+        const { supplierList, poJoDetails, prItems } = res.data;
         return { supplierList, poJoDetails, prItems };
-      }))
+      })
       .catch((err) => {
         displayErrors(err);
-        throw new Error('Something wrong with the server!');
+        return new Error('Something wrong with the server!');
       })
   }
 

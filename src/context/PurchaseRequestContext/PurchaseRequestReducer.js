@@ -21,6 +21,7 @@ export const reducer = (state = {}, action) => {
       ...state,
       prPriceList: payload.prPriceList,
       prPriceListLength: payload.prPriceListLength,
+      supplierOption: payload.supplierList,
     }
   case ADD_PRPRICE:
     return {
