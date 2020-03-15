@@ -40,3 +40,66 @@ export const validateAddApprovalRequest = Yup.object().shape({
     .required(rqdmsg)
     .label('Method'),
 });
+
+export const validateAddDeliveredPo = Yup.object().shape({
+  quantity: Yup.number()
+    .transform((cv) => (!cv ? undefined : cv))
+    .min(0)
+    .positive()
+    .integer()
+    .when('underrun', (underrun, schema) => (underrun ? schema : schema.required(rqdmsg)))
+    .test(
+      'checkTotalQuantity',
+      'Cannot be more than remaining quantity',
+      function check(value) {
+        const { underrun, remaining } = this.options.parent;
+        const ud = underrun || 0;
+        if ((ud + value) > remaining) return false;
+        return true;
+      },
+    )
+    .label('Quantity'),
+  underrun: Yup.number()
+    .transform((cv) => (!cv ? undefined : cv))
+    .min(0)
+    .integer()
+    .positive()
+    .test(
+      'checkTotalQuantity',
+      'Cannot be more than remaining quantity',
+      function check(value) {
+        const { quantity, remaining } = this.options.parent;
+        const qty = quantity || 0;
+        if ((qty + value) > remaining) return false;
+        return true;
+      },
+    )
+    .test(
+      'requiredUnderrun',
+      rqdmsg,
+      function check(value) {
+        const { quantity } = this.options.parent;
+        if (quantity) return true;
+        if (!quantity && !value) return false;
+        return true;
+      },
+    )
+    .label('Underrun'),
+  date: Yup.date()
+    .max(moment().format('YYYY-MM-DD'))
+    .required(rqdmsg)
+    .label('Date'),
+  invoice: Yup.string()
+    .max(50)
+    .min(2)
+    .matches(/^[a-zA-Z0-9-_ ]*$/, 'Invalid format')
+    .required(rqdmsg)
+    .label('Invoice'),
+  dr: Yup.string()
+    .max(50)
+    .min(2)
+    .matches(/^[a-zA-Z0-9-_ ]*$/)
+    .required(rqdmsg)
+    .label('Delivery receipt', 'Invalid format'),
+
+})

@@ -3,6 +3,8 @@ export const ADD_INVOICE = 'ADD_INVOICE';
 export const EDIT_INVOICE = 'EDIT_INVOICE';
 export const DELETE_PO = 'DELETE_PO';
 export const UPDATE_PO = 'UPDATE_PO';
+export const GET_POITEMS = 'GET_POITEMS';
+export const UPDATE_POITEM = 'UPDATE_POITEM';
 
 export const reducer = (state = {}, action) => {
   const { payload, type } = action;
@@ -27,6 +29,20 @@ export const reducer = (state = {}, action) => {
     return {
       ...state,
       poList: state.poList.filter((po) => po.id === payload.id),
+    }
+  case GET_POITEMS:
+    return {
+      ...state,
+      poItems: payload.poItems,
+    }
+  case UPDATE_POITEM:
+    return {
+      ...state,
+      poItems: [
+        ...state.poItems.slice(0, state.poItems.findIndex((po) => po.id === payload.newItem.id)),
+        payload.newItem,
+        ...state.poItems.slice(state.poItems.findIndex((po) => po.id === payload.newItem.id) + 1),
+      ],
     }
   default:
     return state;

@@ -10,6 +10,8 @@ import { Utils } from '../context/UtilsContext';
 import Filter from '../components/Filter/Filter';
 import searchArray from '../components/searchArray';
 
+const PurhcaseOrderItemsTable = lazy(() => import('../components/PurchaserOrderItems/PurchaseOrderItemsTable'));
+const SupplierDeliveryModal = lazy(() => import('../components/Delivery/SupplierDeliveryModal'));
 const PoItemsView = () => {
   const [filter, setFilter] = useState({
     search: '',
@@ -19,13 +21,20 @@ const PoItemsView = () => {
   const {
     poValue,
     getPoItems,
+    getPoItemDeliveries,
+    addPoItemDelivery,
   } = useContext(PoContext);
   const { setLoading } = useContext(Utils);
-  // useEffect(() => getPoItems(setLoading), []);
-  const refreshContent = (val = filter.throttle) => getPoItems(setLoading, val);
-  const { poList } = poValue;
+  useEffect(() => getPoItems(setLoading), []);
 
-  const filtered = searchArray(filter.search, poList, [
+  const [modalData, setModalData] = useState({ visible: false, data: {}, view: '' });
+  const refreshContent = (val = filter.throttle) => getPoItems(setLoading, val);
+
+  const openModal = (data, view) => setModalData({ visible: true, data, view });
+  const closeModal = () => setModalData({ visible: false, data: {}, view: '' });
+
+  const { poItems } = poValue;
+  const filtered = searchArray(filter.search, poItems, [
     'supplier',
     'poNum',
     'currency',
@@ -40,7 +49,26 @@ const PoItemsView = () => {
         setFilter={setFilter}
         refreshContent={refreshContent}
       />
-      table item list
+
+      <Suspense fallback={<div>Loading table...</div>}>
+        <PurhcaseOrderItemsTable
+          poItems={filtered}
+          openModal={openModal}
+        />
+      </Suspense>
+
+      {modalData.view === 'delivery' && (
+        <Suspense fallback={<div>Loading modal...</div>}>
+          <SupplierDeliveryModal
+            data={modalData.data}
+            visible={modalData.visible}
+            closeModal={closeModal}
+            getPoItemDeliveries={getPoItemDeliveries}
+            addPoItemDelivery={addPoItemDelivery}
+          />
+        </Suspense>
+      )}
+
     </>
   )
 }

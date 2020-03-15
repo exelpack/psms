@@ -69,17 +69,16 @@ function PurchaseRequestContext({ children }) {
       })
   }
 
-  const getPrDetails = (id) => {
-    Axios.get(`${API}psms/pr/${id}`, headers())
-      .then((res) => {
-        const { supplierList, poJoDetails, prItems } = res.data;
-        return { supplierList, poJoDetails, prItems };
-      })
-      .catch((err) => {
-        displayErrors(err);
-        return new Error('Something wrong with the server!');
-      })
-  }
+  const getPrDetails = (id) => Axios.get(`${API}psms/pr/${id}`, headers())
+    .then((res) => {
+      const { supplierList, poJoDetails, prItems } = res.data;
+      return { supplierList, poJoDetails, prItems };
+    })
+    .catch((err) => {
+      displayErrors(err);
+      return new Error('Something wrong with the server!');
+    })
+
 
   const getItemSupplierPrice = (prId, supplierId) => Axios.get(`${API}psms/pr/${prId}/${supplierId}`, headers())
     .then((res) => {

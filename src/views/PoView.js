@@ -23,7 +23,7 @@ const PoView = () => {
       <Suspense
         fallback={<div>Loading content...</div>}
       >
-        {viewPo ? <PoDetailsView /> : <PoItemsView />}
+        {!viewPo ? <PoDetailsView /> : <PoItemsView />}
       </Suspense>
     </>
   )

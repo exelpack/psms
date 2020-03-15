@@ -8,6 +8,8 @@ import {
   GET_PO,
   DELETE_PO,
   UPDATE_PO,
+  GET_POITEMS,
+  UPDATE_POITEM,
   reducer,
 } from './PurchaseOrderReducer';
 import { headers } from '../../config/token';
@@ -20,6 +22,7 @@ const PurchaseOrderContext = ({ children }) => {
     poList: [],
     poInvoiceList: [],
     supplierOption: [],
+    poItems: [],
   });
   const [poValue, dispatch] = useReducer(reducer, defaultValue);
 
@@ -116,6 +119,58 @@ const PurchaseOrderContext = ({ children }) => {
       return new Error('Something wrong with the server')
     })
 
+  const getPoItems = (setLoading, recordLimit = 1000) => {
+    setLoading(true);
+
+    Axios.get(`${API}psms/poitem?recordCount=${recordLimit}`, headers())
+      .then((res) => {
+        const { poItems, supplierList } = res.data;
+        dispatch({
+          type: GET_POITEMS,
+          payload: {
+            poItems,
+            supplierList,
+          },
+        });
+        setLoading(false);
+      })
+      .catch((err) => {
+        displayErrors(err);
+        setLoading(false);
+      })
+  }
+
+  const getPoItemDeliveries = (id) => Axios.get(`${API}psms/po/invoice/${id}`, headers())
+    .then((res) => {
+      const { supplierDeliveries } = res.data;
+      return supplierDeliveries;
+    })
+    .catch((err) => {
+      displayErrors(err);
+      return new Error('Something wrong with the server');
+    })
+
+  const addPoItemDelivery = (values) => Axios.post(`${API}psms/po/invoice`,
+    {
+      ...values,
+      totalQty: values.quantity + values.underrun,
+    }, headers())
+    .then((res) => {
+      const { newDelivery, newItem } = res.data;
+      dispatch({
+        type: UPDATE_POITEM,
+        payload: {
+          newItem,
+        },
+      })
+      return newDelivery;
+    })
+    .catch((err) => {
+      displayErrors(err);
+      return new Error('Something wrong with the server');
+    })
+
+
   return (
     <PoContext.Provider
       value={{
@@ -125,6 +180,9 @@ const PurchaseOrderContext = ({ children }) => {
         cancelPo,
         updatePo,
         getPoInfo,
+        getPoItems,
+        getPoItemDeliveries,
+        addPoItemDelivery,
       }}
     >
       {children}
