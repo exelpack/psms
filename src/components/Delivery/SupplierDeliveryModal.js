@@ -21,6 +21,8 @@ const InvoiceSupplierModal = (props) => {
     getPoItemDeliveries,
     visible,
     addPoItemDelivery,
+    editPoItemDelivery,
+    deletePoItemDelivery,
   } = props;
 
   const [deliveryForm, setDeliveryForm] = useState({
@@ -30,31 +32,17 @@ const InvoiceSupplierModal = (props) => {
   const [spinning, setSpinning] = useState(false);
   const [supplierDeliveries, setSupplierDeliveries] = useState([]);
   const isStatusOpen = data.status === 'OPEN';
-  const onClickOpenForm = () => {
+  const onClickOpenForm = (defaultData) => {
+    let remaining = data.remaining - data.totalInvoiceQty;
+    if (defaultData.id) remaining += defaultData.quantity;
     setDeliveryForm({
       formData: {
         item_id: data.id,
-        remaining: data.remaining,
-        quantity: null,
-        underrun: null,
-        date: '',
-        invoice: '',
-        dr: '',
+        remaining,
+        ...defaultData,
       },
       viewForm: true,
     })
-  }
-
-  const onClickSubmitForm = (values, setSubmitting) => {
-    addPoItemDelivery(values)
-      .then((result) => {
-        setSupplierDeliveries([
-          ...supplierDeliveries,
-          result,
-        ])
-        setSubmitting(false);
-      })
-      .catch(() => setSubmitting(false));
   }
 
   const onClickCloseForm = () => {
@@ -62,6 +50,62 @@ const InvoiceSupplierModal = (props) => {
       formData: {},
       viewForm: false,
     })
+  }
+
+  const onClickSubmitForm = (values, setSubmitting) => {
+    setSpinning(true);
+    addPoItemDelivery(values)
+      .then((result) => {
+        setSupplierDeliveries([
+          ...supplierDeliveries,
+          result,
+        ])
+        setSubmitting(false);
+        setSpinning(false);
+        onClickCloseForm();
+      })
+      .catch(() => {
+        setSubmitting(false);
+        setSpinning(false);
+      });
+  }
+
+  const onClickEditForm = (values, setSubmitting) => {
+    setSpinning(false);
+    editPoItemDelivery(values)
+      .then((result) => {
+        const invoiceIndex = supplierDeliveries.findIndex((invoice) => invoice.id === values.id)
+        const copyInvoices = [...supplierDeliveries];
+        copyInvoices[invoiceIndex] = result;
+        setSupplierDeliveries([
+          ...copyInvoices,
+        ])
+        setSubmitting(false);
+        onClickCloseForm();
+        setSpinning(false);
+      })
+      .catch(() => {
+        setSpinning(false);
+        setSubmitting(false);
+      })
+  }
+
+  const onClickDelete = (id) => {
+    setSpinning(false);
+    deletePoItemDelivery(id)
+      .then(() => {
+        const invoiceIndex = supplierDeliveries.findIndex((invoice) => invoice.id === id)
+        const copyInvoices = [...supplierDeliveries];
+        copyInvoices.splice(invoiceIndex, 1);
+        setSupplierDeliveries([
+          ...copyInvoices,
+        ])
+        onClickCloseForm();
+        setSpinning(false);
+      })
+      .catch(() => {
+        setSpinning(false);
+      })
   }
 
   useEffect(() => {
@@ -73,6 +117,7 @@ const InvoiceSupplierModal = (props) => {
       })
       .catch(() => setSpinning(false))
   }, []);
+
   const { viewForm, formData } = deliveryForm;
   return (
     <Modal
@@ -93,6 +138,7 @@ const InvoiceSupplierModal = (props) => {
               <SupplierDeliveryForm
                 formData={formData}
                 onClickSubmitForm={onClickSubmitForm}
+                onClickEditForm={onClickEditForm}
               />
             </Col>
           )}
@@ -102,7 +148,13 @@ const InvoiceSupplierModal = (props) => {
               <Button
                 icon="form"
                 className="bl-cl"
-                onClick={onClickOpenForm}
+                onClick={() => onClickOpenForm({
+                  quantity: null,
+                  underrun: null,
+                  date: '',
+                  invoice: '',
+                  dr: '',
+                })}
               >
                 Add Delivery
               </Button>
@@ -119,6 +171,8 @@ const InvoiceSupplierModal = (props) => {
             )}
             <SupplierDeliveryTable
               supplierDeliveries={supplierDeliveries}
+              onClickOpenForm={onClickOpenForm}
+              onClickDelete={onClickDelete}
             />
           </Col>
         </Row>
@@ -133,5 +187,7 @@ InvoiceSupplierModal.propTypes = {
   visible: PropTypes.bool.isRequired,
   getPoItemDeliveries: PropTypes.func.isRequired,
   addPoItemDelivery: PropTypes.func.isRequired,
+  editPoItemDelivery: PropTypes.func.isRequired,
+  deletePoItemDelivery: PropTypes.func.isRequired,
 }
 export default InvoiceSupplierModal

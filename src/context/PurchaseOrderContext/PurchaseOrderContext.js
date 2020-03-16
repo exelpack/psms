@@ -116,7 +116,7 @@ const PurchaseOrderContext = ({ children }) => {
     })
     .catch((err) => {
       displayErrors(err);
-      return new Error('Something wrong with the server')
+      throw new Error('Something wrong with the server')
     })
 
   const getPoItems = (setLoading, recordLimit = 1000) => {
@@ -147,14 +147,10 @@ const PurchaseOrderContext = ({ children }) => {
     })
     .catch((err) => {
       displayErrors(err);
-      return new Error('Something wrong with the server');
+      throw new Error('Something wrong with the server');
     })
 
-  const addPoItemDelivery = (values) => Axios.post(`${API}psms/po/invoice`,
-    {
-      ...values,
-      totalQty: values.quantity + values.underrun,
-    }, headers())
+  const addPoItemDelivery = (values) => Axios.post(`${API}psms/po/invoice`, values, headers())
     .then((res) => {
       const { newDelivery, newItem } = res.data;
       dispatch({
@@ -167,9 +163,39 @@ const PurchaseOrderContext = ({ children }) => {
     })
     .catch((err) => {
       displayErrors(err);
-      return new Error('Something wrong with the server');
+      throw new Error('Something wrong with the server');
     })
 
+  const editPoItemDelivery = (values) => Axios.put(`${API}psms/po/invoice/${values.id}`, values, headers())
+    .then((res) => {
+      const { newDelivery, newItem } = res.data;
+      dispatch({
+        type: UPDATE_POITEM,
+        payload: {
+          newItem,
+        },
+      })
+      return newDelivery;
+    })
+    .catch((err) => {
+      displayErrors(err);
+      throw new Error('Something wrong with the server');
+    })
+
+  const deletePoItemDelivery = (id) => Axios.delete(`${API}psms/po/invoice/${id}`, headers())
+    .then((res) => {
+      const { newItem } = res.data;
+      dispatch({
+        type: UPDATE_POITEM,
+        payload: {
+          newItem,
+        },
+      })
+    })
+    .catch((err) => {
+      displayErrors(err);
+      throw new Error('Something wrong with the server');
+    })
 
   return (
     <PoContext.Provider
@@ -183,6 +209,8 @@ const PurchaseOrderContext = ({ children }) => {
         getPoItems,
         getPoItemDeliveries,
         addPoItemDelivery,
+        editPoItemDelivery,
+        deletePoItemDelivery,
       }}
     >
       {children}

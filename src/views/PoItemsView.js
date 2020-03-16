@@ -23,6 +23,8 @@ const PoItemsView = () => {
     getPoItems,
     getPoItemDeliveries,
     addPoItemDelivery,
+    editPoItemDelivery,
+    deletePoItemDelivery,
   } = useContext(PoContext);
   const { setLoading } = useContext(Utils);
   useEffect(() => getPoItems(setLoading), []);
@@ -65,6 +67,8 @@ const PoItemsView = () => {
             closeModal={closeModal}
             getPoItemDeliveries={getPoItemDeliveries}
             addPoItemDelivery={addPoItemDelivery}
+            editPoItemDelivery={editPoItemDelivery}
+            deletePoItemDelivery={deletePoItemDelivery}
           />
         </Suspense>
       )}

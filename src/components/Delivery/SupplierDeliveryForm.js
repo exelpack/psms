@@ -3,17 +3,21 @@ import PropTypes from 'prop-types';
 import moment from 'moment';
 import { Row, Col, Button } from 'antd';
 import { Formik, Form, Field } from 'formik';
+import { FormikDebug } from '@jbuschke/formik-antd';
 import { AntInput, AntInputNumber, AntDatePicker } from '../AntField';
 import { validateAddDeliveredPo } from '../../validation/validation';
-import { FormikDebug } from '@jbuschke/formik-antd';
+import Confirm from '../Confirm';
 
 const SupplierDeliveryForm = (props) => {
-  const { formData, onClickSubmitForm } = props;
+  const { formData, onClickSubmitForm, onClickEditForm } = props;
   return (
     <Formik
       initialValues={formData}
       validationSchema={validateAddDeliveredPo}
-      onSubmit={(values, { setSubmitting }) => onClickSubmitForm(values, setSubmitting)}
+      onSubmit={(values, { setSubmitting }) => (values.id
+        ? Confirm(onClickEditForm, setSubmitting, values)
+        : Confirm(onClickSubmitForm, setSubmitting, values))}
+      enableReinitialize
     >
       {({
         values,
@@ -91,6 +95,7 @@ const SupplierDeliveryForm = (props) => {
 SupplierDeliveryForm.propTypes = {
   formData: PropTypes.objectOf(PropTypes.any).isRequired,
   onClickSubmitForm: PropTypes.func.isRequired,
+  onClickEditForm: PropTypes.func.isRequired,
 }
 
 export default SupplierDeliveryForm

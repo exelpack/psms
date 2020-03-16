@@ -1,20 +1,51 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Table } from 'antd';
+import {
+  Table,
+  Tooltip,
+  Button,
+  Icon,
+} from 'antd';
+import Confirm from '../Confirm';
 
 const SupplierDeliveryTable = (props) => {
-  const { supplierDeliveries } = props;
+  const { supplierDeliveries, onClickOpenForm, onClickDelete } = props;
 
   const columns = [
     {
-      key: 'invoiceNumber',
-      dataIndex: 'invoiceNumber',
+      key: 'removedDelivery',
+      render: (data) => {
+        if (data.receivedQty > 0) return <Icon type="stop" />
+
+        return (
+          <Tooltip
+            placement="right"
+            title="Removed delivery record"
+          >
+            <Button
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation();
+                Confirm(onClickDelete, null, data.id)
+              }}
+              className="red-cl"
+              icon="delete"
+            />
+          </Tooltip>
+        )
+      },
+      align: 'center',
+      width: '2%',
+    },
+    {
+      key: 'invoice',
+      dataIndex: 'invoice',
       title: 'Invoice Number',
       align: 'center',
     },
     {
-      key: 'drNumber',
-      dataIndex: 'drNumber',
+      key: 'dr',
+      dataIndex: 'dr',
       title: 'Delivery Receipt',
       align: 'center',
     },
@@ -25,8 +56,8 @@ const SupplierDeliveryTable = (props) => {
       align: 'center',
     },
     {
-      key: 'drquantity',
-      dataIndex: 'drquantity',
+      key: 'quantity',
+      dataIndex: 'quantity',
       title: 'DR Quantity',
       align: 'center',
     },
@@ -51,6 +82,9 @@ const SupplierDeliveryTable = (props) => {
       columns={columns}
       size="small"
       pagination={false}
+      onRow={(record) => ({
+        onClick: () => onClickOpenForm(record),
+      })}
       style={{
         marginTop: 5,
       }}
@@ -65,5 +99,7 @@ const SupplierDeliveryTable = (props) => {
 
 SupplierDeliveryTable.propTypes = {
   supplierDeliveries: PropTypes.arrayOf(PropTypes.object).isRequired,
+  onClickOpenForm: PropTypes.func.isRequired,
+  onClickDelete: PropTypes.func.isRequired,
 }
 export default SupplierDeliveryTable
