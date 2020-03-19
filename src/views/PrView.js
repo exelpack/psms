@@ -15,6 +15,7 @@ import { Utils } from '../context/UtilsContext';
 import searchArray from '../components/searchArray';
 import PurchaseRequestPriceTable from '../components/PurchaseRequestWithPrice/PurchaseRequestPriceTable';
 import Filter from '../components/Filter/Filter';
+import PrFilter from '../components/Filter/PrFilter';
 
 const PurchaseRequestModal = React.lazy(() => import('../components/PurchaseRequest/PurchaseRequestModal'));
 const PurchaseRequestPriceModal = React.lazy(() => import('../components/PurchaseRequestWithPrice/PurchaseRequestPriceModal'));
@@ -33,17 +34,31 @@ const PrView = () => {
   const { setLoading } = useContext(Utils);
 
   useEffect(() => getPrListPrice(setLoading, 1000), []);
-  const [filter, setFilter] = useState({
+  const [searchRecord, setSearchRecord] = useState({
     search: '',
     throttle: 500,
   });
+
+  // filter
+  const defaultFilter = {
+    supplier: null,
+    currency: null,
+    month: null,
+    year: null,
+  }
+  const [filter, setFilter] = useState(defaultFilter);
+  const onFilter = () => getPrListPrice(setLoading, filter, searchRecord.throttle);
+  const onResetFilter = () => {
+    setFilter(defaultFilter);
+    getPrListPrice(setLoading, defaultFilter, searchRecord.throttle);
+  };
+  // end filter
   const [modalData, setModalData] = useState({ data: {}, visible: false, type: '' });
   const [isSelecting, setIsSelecting] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
 
   const { prPriceList, supplierOption } = prValue;
 
-  const filteredPrList = searchArray(filter.search, prPriceList, ['prNum', 'joNum', 'poNum']);
   // modal
   const openModal = (data, type) => setModalData({ visible: true, data, type });
 
@@ -64,16 +79,27 @@ const PrView = () => {
     setIsSelecting(false);
     setSelectedRows([])
   }
-
-  const refreshContent = (val = filter.throttle) => getPrListPrice(setLoading, val)
+  // search
+  const filteredPrList = searchArray(searchRecord.search, prPriceList, ['prNum', 'joNum', 'poNum']);
+  const refreshContent = (val = filter.throttle) => getPrListPrice(setLoading, filter, val);
+  // const exportRecordToCsv = () => exportDeliveredItems(setLoading, filter,searchRecord.throttle);
+  // end search
   return (
     <>
       <br />
       <h2>PURCHASE REQUEST LIST</h2>
       <Filter
+        filter={searchRecord}
+        setFilter={setSearchRecord}
+        refreshContent={refreshContent}
+      />
+
+      <PrFilter
         filter={filter}
         setFilter={setFilter}
-        refreshContent={refreshContent}
+        onFilter={onFilter}
+        onResetFilter={onResetFilter}
+        supplierList={supplierOption}
       />
       {!isSelecting
         ? (

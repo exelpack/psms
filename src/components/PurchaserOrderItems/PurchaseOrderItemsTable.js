@@ -8,7 +8,7 @@ import {
 } from 'antd';
 
 const PurchaseOrderItemsTable = (props) => {
-  const { poItems, openModal } = props;
+  const { poItems, openModal, supplierList } = props;
 
   const columns = [
     {
@@ -84,13 +84,18 @@ const PurchaseOrderItemsTable = (props) => {
       sortDirections: ['descend', 'ascend'],
     },
     {
-      key: 'suppliername',
+      key: 'supplier',
       title: 'Supplier',
-      dataIndex: 'suppliername',
+      dataIndex: 'supplier',
       align: 'center',
+      filters: supplierList.map((supplier) => ({
+        text: supplier.supplierName,
+        value: supplier.id,
+      })),
+      onFilter: (value, record) => record.status.indexOf(value) === 0,
       sorter: (a, b) => {
-        const A = a.suppliername ? a.suppliername : '';
-        const B = b.suppliername ? b.suppliername : '';
+        const A = a.supplier ? a.supplier : '';
+        const B = b.supplier ? b.supplier : '';
         return A.localeCompare(B);
       },
       sortDirections: ['descend', 'ascend'],
@@ -137,6 +142,12 @@ const PurchaseOrderItemsTable = (props) => {
       dataIndex: 'remaining',
       align: 'center',
     },
+    {
+      key: 'deliverydate',
+      title: 'Delivery date',
+      dataIndex: 'deliverydate',
+      align: 'center',
+    },
   ];
 
   return (
@@ -155,6 +166,7 @@ const PurchaseOrderItemsTable = (props) => {
 }
 PurchaseOrderItemsTable.propTypes = {
   poItems: PropTypes.arrayOf(PropTypes.object).isRequired,
+  supplierList: PropTypes.arrayOf(PropTypes.object).isRequired,
   openModal: PropTypes.func.isRequired,
 }
 

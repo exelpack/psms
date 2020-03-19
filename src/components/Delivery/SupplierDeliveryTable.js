@@ -15,7 +15,7 @@ const SupplierDeliveryTable = (props) => {
     {
       key: 'removedDelivery',
       render: (data) => {
-        if (data.receivedQty > 0) return <Icon type="stop" />
+        if (data.receivedQty > 0) return <Icon className="bl-cl" type="stop" />
 
         return (
           <Tooltip

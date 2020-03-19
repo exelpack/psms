@@ -24,11 +24,17 @@ function PurchaseRequestContext({ children }) {
     prPriceListLength: 0,
     supplierOption: [],
   }
+  const getFilterParams = (filter) => {
+    let params = '';
+    Object.keys(filter).forEach((key) => {
+      params += filter[key] ? `&${key}=${filter[key]}` : ''
+    })
+    return params;
+  }
   const [prValue, dispatch] = useReducer(reducer, defaultValue);
   // functions
-  const getPrList = (setLoading, recordLimit = 1000) => {
+  const getPrList = (setLoading, recordLimit = 500) => {
     setLoading(true);
-
     Axios.get(`${API}psms/pr?recordCount=${recordLimit}`, headers())
       .then((res) => {
         const { prList, prListLength } = res.data;
@@ -48,9 +54,10 @@ function PurchaseRequestContext({ children }) {
       })
   }
 
-  const getPrListPrice = (setLoading, recordLimit = 1000) => {
+  const getPrListPrice = (setLoading, filter = {}, recordLimit = 500) => {
     setLoading(true);
-    Axios.get(`${API}psms/prprice?recordCount=${recordLimit}`, headers())
+    const parameters = getFilterParams(filter);
+    Axios.get(`${API}psms/prprice?recordCount=${recordLimit}${parameters}`, headers())
       .then((res) => {
         const { prPriceList, prPriceListLength, supplierList } = res.data;
         dispatch({

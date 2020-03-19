@@ -9,16 +9,12 @@ import { PoContext } from '../context/PurchaseOrderContext/PurchaseOrderContext'
 import { Utils } from '../context/UtilsContext';
 import Filter from '../components/Filter/Filter';
 import searchArray from '../components/searchArray';
+import PrFilter from '../components/Filter/PrFilter';
 
 const PurchaseOrderTable = lazy(() => import('../components/PurchaseOrder/PurchaseOrderTable'));
 const PurchaseOrderInfoModal = lazy(() => import('../components/PurchaseOrder/PurchaseOrderInfoModal'));
 
 const PoDetailsView = () => {
-  const [filter, setFilter] = useState({
-    search: '',
-    throttle: 500,
-  });
-
   const {
     poValue,
     getPo,
@@ -26,14 +22,19 @@ const PoDetailsView = () => {
     printPo,
     updatePo,
     getPoInfo,
+    exportPoSupplierCsv,
   } = useContext(PoContext);
   const { setLoading } = useContext(Utils);
-  useEffect(() => getPo(setLoading), []);
-  const refreshContent = (val = filter.throttle) => getPo(setLoading, val);
   const { poList, supplierOption } = poValue;
   const [modalData, setModalData] = useState({ visible: false, data: {}, view: '' });
 
-  const filtered = searchArray(filter.search, poList, [
+  //search
+  const [searchRecord, setSearchRecord] = useState({
+    search: '',
+    throttle: 500,
+  });
+
+  const filtered = searchArray(searchRecord.search, poList, [
     'supplier',
     'poNum',
     'prnumbers',
@@ -41,17 +42,46 @@ const PoDetailsView = () => {
     'status',
   ]);
 
+  // filter
+  const defaultFilter = {
+    supplier: null,
+    currency: null,
+    month: null,
+    year: null,
+    poStatus: null,
+  }
+  const [filter, setFilter] = useState(defaultFilter);
+  const onFilter = () => getPo(setLoading, filter, searchRecord.throttle);
+  const onResetFilter = () => {
+    setFilter(defaultFilter);
+    getPo(setLoading, defaultFilter, searchRecord.throttle);
+  };
+  // end filter
+
+  const refreshContent = (val = filter.throttle) => getPo(setLoading, filter, val);
+  const exportRecordToCsv = () => exportPoSupplierCsv(setLoading, filter, searchRecord.throttle);
+  // end search
   const openModal = (data, view) => setModalData({ visible: true, data, view });
   const closeModal = () => setModalData({ visible: false, data: {}, view: '' });
 
+  useEffect(() => getPo(setLoading, defaultFilter), []);
   return (
     <>
       <br />
       <h2>PURCHASE ORDER LIST</h2>
       <Filter
+        filter={searchRecord}
+        setFilter={setSearchRecord}
+        refreshContent={refreshContent}
+        exportRecordToCsv={exportRecordToCsv}
+      />
+
+      <PrFilter
         filter={filter}
         setFilter={setFilter}
-        refreshContent={refreshContent}
+        onFilter={onFilter}
+        onResetFilter={onResetFilter}
+        supplierList={supplierOption}
       />
 
       <Suspense fallback={<div>Loading table...</div>}>

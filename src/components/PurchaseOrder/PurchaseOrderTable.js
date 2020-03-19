@@ -5,6 +5,7 @@ import {
   Tooltip,
   Icon,
 } from 'antd';
+import moment from 'moment';
 import PropTypes from 'prop-types';
 import Confirm from '../Confirm';
 
@@ -199,6 +200,17 @@ const PurchaseOrderTable = (props) => {
         const A = a.currency ? a.currency : '';
         const B = b.currency ? b.currency : '';
         return A.localeCompare(B);
+      },
+      align: 'center',
+    },
+    {
+      key: 'date',
+      title: 'Date',
+      dataIndex: 'date',
+      sorter: (a, b) => {
+        const A = a.date ? a.date : null;
+        const B = b.date ? b.date : null;
+        return moment(A).unix() - moment(B).unix();
       },
       align: 'center',
     },

@@ -34,6 +34,7 @@ export const reducer = (state = {}, action) => {
     return {
       ...state,
       poItems: payload.poItems,
+      supplierOption: payload.supplierList,
     }
   case UPDATE_POITEM:
     return {

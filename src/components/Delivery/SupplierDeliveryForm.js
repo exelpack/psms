@@ -26,31 +26,35 @@ const SupplierDeliveryForm = (props) => {
         handleReset,
       }) => (
         <Form>
-          <Field
-            component={AntInputNumber}
-            name="quantity"
-            label="Delivered quantity"
-            value={values.quantity}
-            hasFeedback
-          />
+          {!formData.receivedQty && (
+              <>
+                <Field
+                  component={AntInputNumber}
+                  name="quantity"
+                  label="Delivered quantity"
+                  value={values.quantity}
+                  hasFeedback
+                />
 
-          <Field
-            component={AntInputNumber}
-            name="underrun"
-            label="Underrun quantity"
-            value={values.underrun}
-            hasFeedback
-          />
+                <Field
+                  component={AntInputNumber}
+                  name="underrun"
+                  label="Underrun quantity"
+                  value={values.underrun}
+                  hasFeedback
+                />
 
-          <Field
-            component={AntDatePicker}
-            name="date"
-            label="Delivery date"
-            value={values.date ? moment(values.date, 'YYYY-MM-DD') : null}
-            format="YYYY-MM-DD"
-            allowClear={false}
-            hasFeedback
-          />
+                <Field
+                  component={AntDatePicker}
+                  name="date"
+                  label="Delivery date"
+                  value={values.date ? moment(values.date, 'YYYY-MM-DD') : null}
+                  format="YYYY-MM-DD"
+                  allowClear={false}
+                  hasFeedback
+                />
+              </>
+          )}
 
           <Field
             component={AntInput}
@@ -80,7 +84,7 @@ const SupplierDeliveryForm = (props) => {
                 type="primary"
                 block
               >
-                Submit
+                  Submit
               </Button>
             </Col>
           </Row>

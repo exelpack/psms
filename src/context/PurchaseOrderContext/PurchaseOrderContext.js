@@ -2,6 +2,7 @@ import React, {
   useReducer,
   createContext,
 } from 'react'
+import moment from 'moment';
 import PropTypes from 'prop-types';
 import Axios from 'axios';
 import {
@@ -26,9 +27,18 @@ const PurchaseOrderContext = ({ children }) => {
   });
   const [poValue, dispatch] = useReducer(reducer, defaultValue);
 
-  const getPo = (setLoading, recordLimit = 1000) => {
+  const getFilterParams = (filter) => {
+    let params = '';
+    Object.keys(filter).forEach((key) => {
+      params += filter[key] ? `&${key}=${filter[key]}` : ''
+    })
+    return params;
+  }
+
+  const getPo = (setLoading, filter = {}, recordLimit = 1000) => {
     setLoading(true);
-    Axios.get(`${API}psms/po?recordCount=${recordLimit}`, headers())
+    const parameters = getFilterParams(filter);
+    Axios.get(`${API}psms/po?recordCount=${recordLimit}${parameters}`, headers())
       .then((res) => {
         const { poList, supplierList } = res.data;
         dispatch({
@@ -119,10 +129,10 @@ const PurchaseOrderContext = ({ children }) => {
       throw new Error('Something wrong with the server')
     })
 
-  const getPoItems = (setLoading, recordLimit = 1000) => {
+  const getPoItems = (setLoading, filter = {}, recordLimit = 1000) => {
     setLoading(true);
-
-    Axios.get(`${API}psms/poitem?recordCount=${recordLimit}`, headers())
+    const parameters = getFilterParams(filter);
+    Axios.get(`${API}psms/poitem?recordCount=${recordLimit}${parameters}`, headers())
       .then((res) => {
         const { poItems, supplierList } = res.data;
         dispatch({
@@ -197,6 +207,64 @@ const PurchaseOrderContext = ({ children }) => {
       throw new Error('Something wrong with the server');
     })
 
+  const exportPoSupplierCsv = (setLoading, filter = {}, recordCount = 500) => {
+    setLoading(true);
+    const dateNow = moment().format('Y_M_D');
+    const parameters = getFilterParams(filter);
+    Axios({
+      url: `${API}psms/po/exports/dl?recordCount=${recordCount}${parameters}`,
+      method: 'get',
+      responseType: 'blob',
+      ...headers(),
+    })
+      .then((res) => {
+        displayNotification('success', 'File successfully generated');
+        const url = window.URL.createObjectURL(new Blob([res.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('target', '_blank');
+        link.setAttribute('download', `PurcaseOrdersSupplier_report_as_of_${dateNow}.xlsx`);
+        document.body.appendChild(link);
+        link.click();
+        link.parentElement.removeChild(link);
+        setLoading(false);
+
+      })
+      .catch((err) => {
+        displayErrors(err);
+        setLoading(false);
+      })
+  }
+
+  const exportPoItemSupplierCsv = (setLoading, filter = {}, recordCount = 500) => {
+    setLoading(true);
+    const dateNow = moment().format('Y_M_D');
+    const parameters = getFilterParams(filter);
+    Axios({
+      url: `${API}psms/poitem/exports/dl?recordCount=${recordCount}${parameters}`,
+      method: 'get',
+      responseType: 'blob',
+      ...headers(),
+    })
+      .then((res) => {
+        displayNotification('success', 'File successfully generated');
+        const url = window.URL.createObjectURL(new Blob([res.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('target', '_blank');
+        link.setAttribute('download', `PurcaseOrdersItemsSupplier_report_as_of_${dateNow}.xlsx`);
+        document.body.appendChild(link);
+        link.click();
+        link.parentElement.removeChild(link);
+        setLoading(false);
+
+      })
+      .catch((err) => {
+        displayErrors(err);
+        setLoading(false);
+      })
+  }
+
   return (
     <PoContext.Provider
       value={{
@@ -211,6 +279,8 @@ const PurchaseOrderContext = ({ children }) => {
         addPoItemDelivery,
         editPoItemDelivery,
         deletePoItemDelivery,
+        exportPoSupplierCsv,
+        exportPoItemSupplierCsv,
       }}
     >
       {children}
