@@ -8,6 +8,7 @@ import { fas } from '@fortawesome/free-solid-svg-icons';
 import UtilsContext from './context/UtilsContext';
 import PurchaseOrderContext from './context/PurchaseOrderContext/PurchaseOrderContext';
 import PurchaseRequestContext from './context/PurchaseRequestContext/PurchaseRequestContext';
+import SupplierContextWrapper from './context/SupplierContext/SupplierContextWrapper';
 
 import Login from './views/Login';
 import Error from './error/Error';
@@ -26,17 +27,19 @@ function App() {
           <UtilsContext>
             <PurchaseRequestContext>
               <PurchaseOrderContext>
-                <Switch>
-                  <Route path="/" render={(prop) => <Login {...prop} />} exact />
-                  {routes.map((data) => (
-                    <Route
-                      key={data.title}
-                      path={data.path}
-                      render={(prop) => <data.component {...prop} title={data.title} />}
-                    />
-                  ))}
-                  <Route render={(prop) => <Error {...prop} />} exact />
-                </Switch>
+                <SupplierContextWrapper>
+                  <Switch>
+                    <Route path="/" render={(prop) => <Login {...prop} />} exact />
+                    {routes.map((data) => (
+                      <Route
+                        key={data.title}
+                        path={data.path}
+                        render={(prop) => <data.component {...prop} title={data.title} />}
+                      />
+                    ))}
+                    <Route render={(prop) => <Error {...prop} />} exact />
+                  </Switch>
+                </SupplierContextWrapper>
               </PurchaseOrderContext>
             </PurchaseRequestContext>
           </UtilsContext>

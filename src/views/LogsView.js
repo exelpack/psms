@@ -12,7 +12,7 @@ const LogsView = () => {
   const [logs, setLogs] = useState({ data: [], size: 0 });
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
-  const [paginate, setPaginate] = useState({ page: 1, pageSize: 50 });
+  const [paginate, setPaginate] = useState({ page: 1, pageSize: 20 });
 
   const loadData = (page, pageSize) => {
     setLoading(true);
@@ -24,7 +24,7 @@ const LogsView = () => {
 
     axios
       .get(
-        `${API}pjoms/logs?page=${page}&pageSize=${pageSize}${searchParams}`,
+        `${API}psms/logs?page=${page}&pageSize=${pageSize}${searchParams}`,
         headers(),
       )
       .then((res) => {
@@ -40,7 +40,7 @@ const LogsView = () => {
 
   useEffect(() => {
     loadData(paginate.page, paginate.pageSize);
-  }, [loadData, paginate.page, paginate.pageSize]);
+  }, []);
 
   const onPageChange = (page, pageSize) => {
     setPaginate({ ...paginate, page });

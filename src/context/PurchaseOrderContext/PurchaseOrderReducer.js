@@ -28,7 +28,7 @@ export const reducer = (state = {}, action) => {
   case DELETE_PO:
     return {
       ...state,
-      poList: state.poList.filter((po) => po.id === payload.id),
+      poList: state.poList.filter((po) => po.id !== payload.id),
     }
   case GET_POITEMS:
     return {

@@ -162,13 +162,14 @@ const PurchaseOrderContext = ({ children }) => {
 
   const addPoItemDelivery = (values) => Axios.post(`${API}psms/po/invoice`, values, headers())
     .then((res) => {
-      const { newDelivery, newItem } = res.data;
+      const { newDelivery, newItem, message } = res.data;
       dispatch({
         type: UPDATE_POITEM,
         payload: {
           newItem,
         },
       })
+      displayNotification('success', message);
       return newDelivery;
     })
     .catch((err) => {
@@ -178,13 +179,14 @@ const PurchaseOrderContext = ({ children }) => {
 
   const editPoItemDelivery = (values) => Axios.put(`${API}psms/po/invoice/${values.id}`, values, headers())
     .then((res) => {
-      const { newDelivery, newItem } = res.data;
+      const { newDelivery, newItem, message } = res.data;
       dispatch({
         type: UPDATE_POITEM,
         payload: {
           newItem,
         },
       })
+      displayNotification('success', message);
       return newDelivery;
     })
     .catch((err) => {
@@ -194,13 +196,14 @@ const PurchaseOrderContext = ({ children }) => {
 
   const deletePoItemDelivery = (id) => Axios.delete(`${API}psms/po/invoice/${id}`, headers())
     .then((res) => {
-      const { newItem } = res.data;
+      const { newItem, message } = res.data;
       dispatch({
         type: UPDATE_POITEM,
         payload: {
           newItem,
         },
       })
+      displayNotification('success', message);
     })
     .catch((err) => {
       displayErrors(err);
@@ -228,7 +231,6 @@ const PurchaseOrderContext = ({ children }) => {
         link.click();
         link.parentElement.removeChild(link);
         setLoading(false);
-
       })
       .catch((err) => {
         displayErrors(err);
@@ -257,7 +259,6 @@ const PurchaseOrderContext = ({ children }) => {
         link.click();
         link.parentElement.removeChild(link);
         setLoading(false);
-
       })
       .catch((err) => {
         displayErrors(err);

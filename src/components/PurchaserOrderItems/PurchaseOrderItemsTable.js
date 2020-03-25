@@ -160,6 +160,12 @@ const PurchaseOrderItemsTable = (props) => {
         overflowX: 'auto',
         fontSize: 12,
       }}
+      pagination={{
+        showSizeChanger: true,
+        pageSizeOptions: ['10', '25', '50'],
+        showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} items`,
+        position: 'both',
+      }}
       bordered
     />
   )

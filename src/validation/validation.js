@@ -101,5 +101,27 @@ export const validateAddDeliveredPo = Yup.object().shape({
     .matches(/^[a-zA-Z0-9-_ ]*$/)
     .required(rqdmsg)
     .label('Delivery receipt', 'Invalid format'),
+})
 
+export const validateSupplier = Yup.object().shape({
+  name: Yup.string()
+    .max(250)
+    .required(rqdmsg)
+    .matches(/^[a-zA-Z0-9-_ ]*$/)
+    .label('Supplier name'),
+  address: Yup.string()
+    .max(250)
+    .nullable(),
+  tin: Yup.string()
+    .max(50)
+    .nullable(),
+  attention: Yup.string()
+    .max(50)
+    .nullable(),
+  paymentTerms: Yup.number()
+    .integer()
+    .min(0)
+    .positive()
+    .nullable()
+    .label('Payment terms'),
 })
