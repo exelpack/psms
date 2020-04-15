@@ -72,18 +72,6 @@ const PurchaseOrderItemsTable = (props) => {
       sortDirections: ['descend', 'ascend'],
     },
     {
-      key: 'prNum',
-      title: 'Purchase Request',
-      dataIndex: 'prNum',
-      align: 'center',
-      sorter: (a, b) => {
-        const A = a.prNum ? a.prNum : '';
-        const B = b.prNum ? b.prNum : '';
-        return A.localeCompare(B);
-      },
-      sortDirections: ['descend', 'ascend'],
-    },
-    {
       key: 'supplier',
       title: 'Supplier',
       dataIndex: 'supplier',

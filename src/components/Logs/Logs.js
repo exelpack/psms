@@ -40,7 +40,7 @@ const Logs = props => {
           props: {
             style: { lineHeight: 0.2 }
           },
-          children: data.before.split('\n').map((data,key) => <p key={key}>{data}</p>)
+          children: data.before.split('\n').map((data, key) => <p key={key}>{data}</p>)
         }
       }
     },
@@ -52,7 +52,7 @@ const Logs = props => {
           props: {
             style: { lineHeight: 0.2 }
           },
-          children: data.after.split('\n').map((data,key) => <p key={key}>{data}</p>)
+          children: data.after.split('\n').map((data, key) => <p key={key}>{data}</p>)
         }
       }
     },
@@ -71,13 +71,18 @@ const Logs = props => {
     }
   ]
   return (
-    <Fragment>
+    <>
       <Table
         loading={loading}
-        bordered={true}
+        bordered
+        size="middle"
         dataSource={logs}
         columns={columns}
         rowKey="id"
+        bodyStyle={{
+          overflowX: 'auto',
+          fontSize: 12,
+        }}
         pagination={{
           total: size,
           current: paginate.page,
@@ -86,10 +91,10 @@ const Logs = props => {
           showSizeChanger: true,
           onChange: onPageChange,
           onShowSizeChange: onSizeChange,
-          pageSizeOptions: ['10', '25', '50', '100', '500']
+          pageSizeOptions: ['10', '25', '50', '100', '500'],
         }}
       />
-    </Fragment>
+    </>
   )
 }
 

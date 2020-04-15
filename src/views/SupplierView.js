@@ -57,8 +57,8 @@ const SupplierView = () => {
         </Col>
         <Col lg={{ span: 16 }}>
           <Suspense fallback={<div>Loading...</div>}>
-            <Input
-              style={{ marginBottom: 10, width: '50%' }}
+            <Input.Search
+              style={{ marginBottom: 10, width: '50%', marginTop: 25 }}
               value={search}
               placeholder="Input search value"
               onChange={(e) => setSearch(e.target.value)}

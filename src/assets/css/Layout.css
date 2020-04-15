@@ -218,6 +218,6 @@ body {
 }
 
 .custom-table tbody tr td {
-  font-size: 11px;
-  padding: 0;
+  font-size: 13px;
+  padding: 2px;
 }

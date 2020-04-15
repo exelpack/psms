@@ -82,6 +82,13 @@ const PurchaseOrderModal = (props) => {
         <PurchaseOrderItems
           poItems={poItems}
         />
+        <ul>
+          <li className="red-cl">
+            All items with same material specification,
+            unit price and unit of measure will be merge as one item.
+          </li>
+          <li className="red-cl">Merged item will use the longest delivery date.</li>
+        </ul>
       </Spin>
     </Modal>
   )

@@ -103,7 +103,6 @@ const PurchaseOrderTable = (props) => {
     {
       key: 'status',
       title: 'Status',
-      dataIndex: 'status',
       filters: [
         {
           text: 'PENDING',
@@ -129,6 +128,11 @@ const PurchaseOrderTable = (props) => {
         return A.localeCompare(B);
       },
       align: 'center',
+      render: (data) => {
+        let color = '#27ae60';
+        if (data.status === 'DELIVERED') color = '#218c74';
+        return <div style={{ color, fontWeight: 750 }}>{data.status}</div>
+      },
     },
     {
       key: 'itemCount',

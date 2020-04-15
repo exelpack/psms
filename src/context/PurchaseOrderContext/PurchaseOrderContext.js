@@ -266,6 +266,42 @@ const PurchaseOrderContext = ({ children }) => {
       })
   }
 
+  const getPurchasesReport = (date = []) => (
+    Axios.post(`${API}psms/purchasesreport`, { date }, headers())
+      .then((res) => res)
+      .catch((err) => {
+        displayErrors(err);
+        throw new Error(err);
+      })
+  )
+
+  const exportPurchasesReportCsv = (setLoading, date) => {
+    setLoading(true);
+    Axios({
+      url: `${API}psms/purchasesreport/exports/dl`,
+      method: 'post',
+      responseType: 'blob',
+      data: { date },
+      ...headers(),
+    })
+      .then((res) => {
+        displayNotification('success', 'File successfully generated');
+        const url = window.URL.createObjectURL(new Blob([res.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('target', '_blank');
+        link.setAttribute('download', `Purcases_report_from_${date[0]}_to_${date[1]}.xlsx`);
+        document.body.appendChild(link);
+        link.click();
+        link.parentElement.removeChild(link);
+        setLoading(false);
+      })
+      .catch((err) => {
+        displayErrors(err);
+        setLoading(false);
+      })
+  }
+
   return (
     <PoContext.Provider
       value={{
@@ -282,6 +318,8 @@ const PurchaseOrderContext = ({ children }) => {
         deletePoItemDelivery,
         exportPoSupplierCsv,
         exportPoItemSupplierCsv,
+        getPurchasesReport,
+        exportPurchasesReportCsv,
       }}
     >
       {children}

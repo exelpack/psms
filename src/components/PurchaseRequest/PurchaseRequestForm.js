@@ -117,10 +117,7 @@ const PurchaseRequestForm = ({
                       <th>Budget Price</th>
                     </tr>
                   </thead>
-                  <tbody style={{
-                    fontSize: '11px',
-                  }}
-                  >
+                  <tbody>
                     {values.prItems && values.prItems.length > 0
                       ? values.prItems.map((item, index) => (
                         <tr key={item.id}>
@@ -128,7 +125,7 @@ const PurchaseRequestForm = ({
                           <td width="10%">{item.mspecs}</td>
                           <td>{item.unit}</td>
                           <td>{item.quantity}</td>
-                          <td width="10%">
+                          <td width="15%">
                             {isReadOnly
                               ? item.unitPrice
                               : (
