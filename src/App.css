@@ -1,38 +1,66 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500&display=swap');
 
-.ant-table-thead tr th{
-  white-space : nowrap !important;
+* {
+  font-family: 'Manrope', sans-serif;
+}
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #dadddd !important;
+  padding-top: 70px;
+}
+
+.ant-table-thead tr th {
+  white-space: nowrap !important;
   text-align: center;
-  background-color : #0984e3 !important;
-  color : #ecf0f1 !important;
-
+  background-color: #0984e3 !important;
+  color: #ecf0f1 !important;
 }
 
-.ant-table-tbody tr:nth-child(even){
-  background-color : #f2f2f2 ;
+.ant-table-tbody tr:nth-child(even) {
+  background-color: #e6e6e6;
 }
 
-.ant-table-tbody > tr:hover:not(.ant-table-expanded-row) > td{
-  /* background-color : #74b9ff !important; */
-  /* color : #ecf0f1 !important; */
+.ant-table-tbody > tr:hover:not(.ant-table-expanded-row) > td {
+  background-color: #aac6e4 !important;
 }
 
-.ant-table-body{
-  margin : 0 !important;
+.ant-table-body {
+  margin: 0 !important;
 }
 
-.ant-table-tbody tr td{
-  white-space : nowrap;
-  max-width: 230px;
+.ant-table-tbody tr td {
+  white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
-
+  font-size: 13px;
 }
 
+.label-top .ant-form-item-label {
+  line-height: 1.2;
+}
+
+.bl-cl {
+  color: #3c8dbc !important;
+}
+
+.red-cl {
+  color: #c0392b !important;
+}
+
+.mw-100 {
+  max-width: 100 !important;
+}
+
+.gr-cl {
+  color: #27ae60 !important;
+}
+
+/* 
 .ant-table-tbody tr td:hover{
   overflow: visible;
   white-space:normal;
   word-wrap: break-word;
-}
+} */
 
 .editable-cell {
   position: relative;

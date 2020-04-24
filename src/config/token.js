@@ -4,73 +4,53 @@ import { API } from './config';
 
 export const getToken = () => localStorage.getItem('token');
 
-export const setToken = token => localStorage.setItem('token', token);
+export const setToken = (token) => localStorage.setItem('token', token);
 
 export const headers = () => {
-  const headers = {
+  return {
     headers: {
-      "Authorization": "Bearer " + getToken(),
-      "Content-Type": "application/json",
-      "Accept": "application/json"
-    }
+      Authorization: `Bearer ${getToken()}`,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
   }
-  return headers;
 }
 
 export const decodedToken = () => {
   const token = getToken();
 
-  if (!token)
-    return {}
+  if (!token) return {}
 
   const decoded = decode(token);
-
   return decoded
 }
 
 export const isLoggedIn = () => {
-
   const token = getToken();
-  if (!!token) {
-    if (!isExpired(token))
-      return true;
-    else {
-      return false;
-    }
+  if (token) {
+    if (!isExpired(token)) return true;
 
-  } else {
     return false;
   }
+  return false;
 }
 
-export const isExpired = token => {
-
+export const isExpired = (token) => {
   try {
     const decoded = decode(token);
-    if (decoded.exp < Date.now() / 1000)
-      return true;
-    else
-      return false;
-
+    if (decoded.exp < Date.now() / 1000 && !decoded.access.cposms) return true;
+    return false;
   } catch (err) {
     return false;
   }
-
 }
 
-export const logout = () => {
+export const logout = (shouldRedirect = false) => {
   const token = getToken();
-
-  axios.post(API + 'logout/cposms?token=' + token)
-    .then(res => {
-      console.log(res.data.message);
-      localStorage.removeItem('token');
-      window.location.href = '/';
-    })
-    .catch(err => {
-      console.log(err.message);
-      localStorage.removeItem('token');
-      window.location.href = '/';
-    });
+  localStorage.removeItem('token');
+  if (shouldRedirect) {
+    window.location.href = '/';
+  } else {
+    axios.post(`${API}logout/psms?token=${token}`);
+  }
 }
-

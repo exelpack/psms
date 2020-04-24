@@ -1,6 +1,4 @@
-/* eslint-disable no-param-reassign */
-/* eslint-disable consistent-return */
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext } from 'react'
 
 import * as Yup from 'yup';
 import axios from 'axios';
@@ -8,64 +6,74 @@ import { Formik, Field, Form } from 'formik';
 import { Button, notification } from 'antd';
 import Loader from '../Loader/Loader';
 import { AntInput, AntPassword } from '../AntField';
-import { API, redirectPath } from '../../config/config';
+import { API } from '../../config/config';
 import { setToken } from '../../config/token';
 import { Utils } from '../../context/UtilsContext';
 
 
-const defaultValues = {
-  username: '',
-  password: '',
-};
+const createCookie = (name) => {
+  const date = new Date();
+  date.setTime(date.getTime() + (2 * 60 * 1000));
+  const expires = `expires=${date.toGMTString()}`;
+  document.cookie = `${name}=1; ${expires}; path=/;`;
+}
 
-const SubmitHandler = (values, setSubmitting,
-  setValues, submitCount, addSubmitCount, setLoading) => {
-  if (submitCount[values.username] && submitCount[values.username] > 2) {
+const checkCookie = (name) => {
+  const { cookie } = document;
+  const doesExist = cookie.split('; ').some((val) => val.indexOf(name) !== -1);
+  return doesExist;
+}
+
+const SubmitHandler = (
+  values,
+  setSubmitting,
+  setValues,
+  submitCount,
+  addSubmitCount,
+  setLoading,
+  setLoginSuccess,
+) => {
+  if ((submitCount[values.username] && submitCount[values.username] > 2) || checkCookie(values.username)) {
     notification.error({
-      message: 'You have tried 3 times',
+      message: 'You have been blocked for a few minutes!',
     });
     setSubmitting(false);
 
     if (submitCount[values.username] === 3) {
-      setTimeout(() => {
-        delete submitCount[values.username];
-        addSubmitCount(submitCount);
-      }, 120000);
+      delete submitCount[values.username];
+      createCookie(values.username);
     }
-    return false;
-  }
-  setLoading(true);
-
-  axios.post(`${API}login/psms`, values)
-
-    .then((res) => {
-      setToken(res.data.access_token);
-      window.location.href = redirectPath;
-
-      setSubmitting(false);
-      setLoading(false);
-    })
-    .catch((err) => {
-      if (err.response) {
-        notification.error({
-          message: 'Invalid username or password',
-        });
-        values.password = '';
-        setValues(values);
-
-        if (submitCount[values.username]) {
-          submitCount[values.username] += 1;
-          addSubmitCount(submitCount);
+  } else {
+    setLoading(true);
+    axios.post(`${API}login/psms`, values)
+      .then((res) => {
+        setToken(res.data.access_token);
+        setLoading(false);
+        setLoginSuccess(true);
+      })
+      .catch((err) => {
+        if (err.response && err.response.status === 401) {
+          notification.error({
+            message: 'Invalid username or password',
+          });
+          setValues({ username: values.username, password: '' });
+          addSubmitCount((val) => {
+            const user = val[values.username];
+            return {
+              ...val,
+              [values.username]: user ? user + 1 : 1,
+            }
+          })
         } else {
-          submitCount[values.username] = 1;
-          addSubmitCount(submitCount);
+          notification.error({
+            message: 'NO RESPONSE FROM THE SERVER!!',
+          });
         }
-      }
-
-      setSubmitting(false);
-      setLoading(false);
-    });
-};
+        setSubmitting(false);
+        setLoading(false);
+      })
+  }
+}
 
 const validate = Yup.object().shape({
   username: Yup.string()
@@ -76,16 +84,21 @@ const validate = Yup.object().shape({
     .required('Password is required')
     .min(3, 'Password should be atleast 3 characters')
     .max(12, 'Password should not exceed 12 characters'),
-});
+})
 
-function LoginForm() {
+function LoginForm({ setLoginSuccess }) {
+  const defaultValues = {
+    username: '',
+    password: '',
+  }
   const { loading, setLoading } = useContext(Utils);
   const [submitCount, addSubmitCount] = useState({});
   return (
     <Formik
       validationSchema={validate}
-      onSubmit={(values, { setSubmitting, setValues }) => SubmitHandler(values, setSubmitting,
-        setValues, submitCount, addSubmitCount, setLoading)}
+      onSubmit={(values, { setSubmitting, setValues }) => (
+        SubmitHandler(values, setSubmitting, setValues, submitCount, addSubmitCount, setLoading, setLoginSuccess)
+      )}
       initialValues={defaultValues}
     >
       {({ values, isSubmitting }) => (
@@ -120,7 +133,7 @@ function LoginForm() {
         </Form>
       )}
     </Formik>
-  );
+  )
 }
 
-export default LoginForm;
+export default LoginForm

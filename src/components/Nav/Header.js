@@ -1,65 +1,117 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { Icon } from 'antd';
+import styled from 'styled-components';
 import PropTypes from 'prop-types';
+import { Link } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { Icon, Menu, Dropdown } from 'antd';
+import { redirectPath } from '../../config/config';
 
-import { brandnameSm, redirectPath } from '../../config/config';
-import { logout } from '../../config/token';
+const StyledHeader = styled.header`
+  position: fixed;
+  background-color: #227093;
+  top: 0;
+  z-index: 10;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+  grid-area: header;
+`;
+
+const Brand = styled.div`
+  margin: 0;
+  padding: 0;
+`;
+
+const BrandLink = styled(Link)`
+  background-color: #357ca5;
+  width: ${(props) => (props.viewmenu ? '14em' : '6em')};
+  display: inline-block;
+  color: #ffffff;
+  text-align: center;
+  padding: 18px 0;
+  margin: 0;
+  text-decoration: none;
+  text-transform: uppercase;
+  min-height: 25px;
+  transition: width 0.5s;
+
+  @media(max-width: 970px) {
+    width: ${(props) => (props.viewmenu ? '6em' : '14em')};
+  }
+`;
+
+const BrandName = styled.span`
+  font-weight: 600;
+`;
+
+const Toggle = styled.button`
+  min-height: 25px;
+  height: 100%;
+  width: 50px;
+  background-color: #398AB9;
+  color: #fff;
+  border: 0;
+  box-sizing: border-box;
+  cursor: pointer;
+`;
+
+const SideMenu = styled.nav`
+  display: flex;
+  justify-items: center;
+  align-items: center;
+  padding-right: 15px;
+  color: #fff;
+`;
+
+const Username = styled.span`
+  margin: 0 10px;
+  font-size: 16px;
+  text-transform: uppercase;
+`;
+
 
 const Header = ({
-  isMobile, setIsMobile, width, username,
+  username, setViewMenu, viewMenu, setLoggedOutCLicked,
 }) => {
-  const getWidthAndStatus = () => {
-    if (width < 999) { // mobile
-      if (isMobile) return false;
-      return true;
-    }
-    if (isMobile) return false;
-    return true;
-  };
-
-  return (
-    <header className="header">
-      <div className="brand-sm">
-        <Link to={redirectPath} className="logo-sm">
-          <span>
-            <b>{brandnameSm.toString().substr(0, 8)}</b>
-          </span>
-        </Link>
-        <Icon
-          style={{ marginLeft: '8px', cursor: 'pointer' }}
-          onClick={() => setIsMobile(getWidthAndStatus())}
-          type="menu"
-        />
-      </div>
-      <nav className="right-nav">
-        <ul>
-          <li>
-            Hi
-            &nbsp;
-            {username}
-            !
-          </li>
-          <li>
-            <Link
-              onClick={() => logout()}
-              style={{ color: 'white' }}
-              to="#logout"
-            >
-              Logout
-            </Link>
-          </li>
-        </ul>
-      </nav>
-    </header>
+  const menu = (
+    <Menu>
+      <Menu.Item key="0">
+        <span onClick={() => setLoggedOutCLicked(true)}>Log out</span>
+      </Menu.Item>
+    </Menu>
   );
-};
-
+  return (
+    <StyledHeader>
+      <Brand>
+        <BrandLink viewmenu={+viewMenu} to={redirectPath}>
+          <BrandName>{process.env.REACT_APP_PROJECT_NAME}</BrandName>
+        </BrandLink>
+        <Toggle
+          type="button"
+          onClick={() => setViewMenu((val) => !val)}
+        >
+          <FontAwesomeIcon style={{ fontSize: 18 }} icon="bars" />
+        </Toggle>
+      </Brand>
+      <SideMenu>
+        <Username>{username}</Username>
+        <Dropdown overlay={menu} trigger={['click']}>
+          <Icon type="down" />
+        </Dropdown>
+      </SideMenu>
+    </StyledHeader>
+  )
+}
 Header.propTypes = {
-  isMobile: PropTypes.bool.isRequired,
-  setIsMobile: PropTypes.func.isRequired,
-  width: PropTypes.number.isRequired,
-  username: PropTypes.string.isRequired,
-};
+  username: PropTypes.string,
+  viewMenu: PropTypes.bool.isRequired,
+  setViewMenu: PropTypes.func.isRequired,
+  setLoggedOutCLicked: PropTypes.func.isRequired,
+}
 
-export default Header;
+Header.defaultProps = {
+  username: '',
+}
+export default Header

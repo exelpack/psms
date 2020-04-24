@@ -1,19 +1,43 @@
-import React from 'react';
-
+import React, { useState } from 'react';
+import styled from 'styled-components';
+import moment from 'moment';
 import { Redirect } from 'react-router-dom';
 import { redirectPath } from '../config/config';
 import { isLoggedIn } from '../config/token';
 import LoginForm from '../components/Login/LoginForm';
 
-const Login = () => {
-  if (isLoggedIn()) {
-    return <Redirect to={redirectPath} />;
-  }
-  return (
-    <div className="logincontainer">
-      <LoginForm />
-    </div>
-  );
-};
+const Wrapper = styled.section`
+  width: 100%;  
+  max-width: 500px;
+  margin: 4rem auto;
+  background-color: #50ABE9;
+  padding: 30px;
+  border-radius: 7px;
 
-export default Login;
+  & p {
+    text-align: center;
+    margin-top: 25px;
+    color: #fff;
+    font-weight: 600;
+  }
+`;
+
+const Login = () => {
+  const [successLogIn, setLoginSuccess] = useState(false);
+  if (isLoggedIn() || successLogIn) return <Redirect to={redirectPath} />
+
+  return (
+    <Wrapper>
+      <LoginForm setLoginSuccess={setLoginSuccess} />
+      <p>
+        {process.env.REACT_APP_PROJECT_NAME}
+        {' '}
+        &copy;
+        {' '}
+        {moment().format('YYYY')}
+      </p>
+    </Wrapper>
+  )
+}
+
+export default Login

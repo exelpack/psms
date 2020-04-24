@@ -1,48 +1,37 @@
-/* eslint-disable react/jsx-props-no-spreading */
+/* eslint-disable react/prop-types */
 import React, {
-  useState, useEffect, lazy, Suspense, useContext,
+  useContext,
+  useState,
+  lazy,
+  Suspense,
 } from 'react';
+import styled from 'styled-components';
 import { Redirect } from 'react-router-dom';
-import _debounce from 'lodash.debounce';
-import '../assets/css/Layout.css';
-
-import Loader from '../components/Loader/Loader';
 import { Utils } from '../context/UtilsContext';
+import Loader from '../components/Loader/Loader';
 import { isLoggedIn, logout, decodedToken } from '../config/token';
+import Header from '../components/Nav/Header';
+import Sidebar from '../components/Nav/Sidebar';
+import Title from '../components/Nav/Title';
+import Footer from '../components/Nav/Footer';
 
-const Header = lazy(() => import('../components/Nav/Header'));
-const Sidebar = lazy(() => import('../components/Nav/Sidebar'));
-const Title = lazy(() => import('../components/Nav/Title'));
-const Footer = lazy(() => import('../components/Nav/Footer'));
+const Container = lazy(() => import('../components/Nav/Container'));
+const Wrapper = styled.section`
+  background-color: #FEFEFE;
+  padding: 10px 25px;
+  border-radius: 6px;
+  margin: 15px 0;
+`;
 
-const Layout = (Component) => function Wrapper(props) {
-  const [isMobile, setIsMobile] = useState(false);
+const Layout = (Component) => function LayoutWrapper(props) {
+  const [viewMenu, setViewMenu] = useState(true);
   const { loading } = useContext(Utils);
-  const divProp = !isMobile ? {} : { className: 'mobile' };
-  const [width, setWidth] = useState(window.innerWidth);
-  let isMounted = false;
+  const [isLoggedOutClicked, setLoggedOutCLicked] = useState(false);
   const { username, type, access } = decodedToken();
   const userDetails = { username, type, access };
-  useEffect(() => {
-    isMounted = true;
-    const handleResize = _debounce(() => {
-      if (isMounted) {
-        setWidth(window.innerWidth);
-        if (window.innerWidth < 999) setIsMobile(true);
-        else setIsMobile(false);
-      }
-    }, 250);
-    handleResize();
-    window.addEventListener('resize', handleResize);
-
-    return () => {
-      isMounted = false;
-      window.removeEventListener('resize', handleResize);
-    }
-  }, [])
 
   // uncomment this to enable route security by checking expiration dates of tokens
-  if (!isLoggedIn() || !access.psms) {
+  if (!isLoggedIn() || isLoggedOutClicked) {
     logout();
     return (<Redirect to="/" />)
   }
@@ -52,33 +41,30 @@ const Layout = (Component) => function Wrapper(props) {
   }
 
   return (
-    <Suspense>
+    <>
       {loading
         ? <Loader />
         : null}
-      <div {...divProp}>
-        <Header
-          {...props}
-          setIsMobile={setIsMobile}
-          isMobile={isMobile}
-          width={width}
-          username={userDetails.username}
-        />
-        <Sidebar
-          {...props}
-          setIsMobile={setIsMobile}
-          isMobile={isMobile}
-          width={width}
-        />
-        <div className="wrapper">
-          <Title {...props} />
-          <Component {...props} />
-        </div>
-        <div className="footer">
+      <Header
+        username={userDetails.username}
+        viewMenu={viewMenu}
+        setViewMenu={setViewMenu}
+        setLoggedOutCLicked={setLoggedOutCLicked}
+      />
+      <Sidebar viewMenu={viewMenu} />
+      <Suspense fallback={<Loader />}>
+        <Container viewmenu={+viewMenu}>
+          <Wrapper>
+            <Title
+              title={props.title}
+            />
+            <Component />
+          </Wrapper>
           <Footer />
-        </div>
-      </div>
-    </Suspense>
+        </Container>
+      </Suspense>
+    </>
+
   )
 }
 
