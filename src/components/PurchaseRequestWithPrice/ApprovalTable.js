@@ -47,9 +47,6 @@ const ApprovalTable = (props) => {
         <Item label="Other Info">
           {approvalList.otherInfo}
         </Item>
-        <Item label="Method">
-          {approvalList.method}
-        </Item>
         <Item label="Status">
           {status}
         </Item>

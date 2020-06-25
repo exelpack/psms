@@ -109,6 +109,7 @@ const PrView = () => {
             icon="select"
             type="ghost"
             size="default"
+            className="bl-cl"
           >
             Add purchase order
           </Button>

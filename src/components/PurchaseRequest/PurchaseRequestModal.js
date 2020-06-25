@@ -43,7 +43,7 @@ const PurchaseRequestModal = (props) => {
   return (
     <Modal
       title="Purchase request details"
-      width="97%"
+      width={1200}
       style={{ top: 20 }}
       onCancel={closeModal}
       footer={null}

@@ -40,7 +40,7 @@ const PurchaseOrderModal = (props) => {
       visible={visible}
       onCancel={closeModal}
       title="Create purchase order"
-      width="60%"
+      width={1100}
       okText="Submit"
       onOk={() => Confirm(
         addPurchaseOrderToPR,

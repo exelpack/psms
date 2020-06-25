@@ -1,58 +1,77 @@
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500&display=swap');
 
 * {
-  font-family: 'Manrope', sans-serif;
+	font-family: 'Manrope', sans-serif;
 }
 body {
-  margin: 0;
-  padding: 0;
-  background-color: #dadddd !important;
-  padding-top: 70px;
+	margin: 0;
+	padding: 0;
+	background-color: #dadddd !important;
+	padding-top: 70px;
 }
 
 .ant-table-thead tr th {
-  white-space: nowrap !important;
-  text-align: center;
-  background-color: #0984e3 !important;
-  color: #ecf0f1 !important;
+	white-space: nowrap !important;
+	text-align: center;
+	background-color: #0984e3 !important;
+	color: #ecf0f1 !important;
 }
 
 .ant-table-tbody tr:nth-child(even) {
-  background-color: #e6e6e6;
+	background-color: #e6e6e6;
 }
 
 .ant-table-tbody > tr:hover:not(.ant-table-expanded-row) > td {
-  background-color: #aac6e4 !important;
+	background-color: #aac6e4 !important;
 }
 
 .ant-table-body {
-  margin: 0 !important;
+	margin: 0 !important;
+}
+
+.custom-table {
+	width: 100%;
+	text-align: center;
+	border-radius: 2px;
+}
+
+.custom-table thead tr th {
+	white-space: nowrap;
+	background-color: #0984e3;
+	color: #ecf0f1;
+	font-size: 12px;
+	padding: 5px;
+}
+
+.custom-table tbody tr td {
+	font-size: 13px;
+	padding: 2px;
 }
 
 .ant-table-tbody tr td {
-  white-space: nowrap;
-  overflow: hidden;
-  font-size: 13px;
+	white-space: nowrap;
+	overflow: hidden;
+	font-size: 13px;
 }
 
 .label-top .ant-form-item-label {
-  line-height: 1.2;
+	line-height: 1.2;
 }
 
 .bl-cl {
-  color: #3c8dbc !important;
+	color: #3c8dbc !important;
 }
 
 .red-cl {
-  color: #c0392b !important;
+	color: #c0392b !important;
 }
 
 .mw-100 {
-  max-width: 100 !important;
+	max-width: 100 !important;
 }
 
 .gr-cl {
-  color: #27ae60 !important;
+	color: #27ae60 !important;
 }
 
 /* 
@@ -63,15 +82,15 @@ body {
 } */
 
 .editable-cell {
-  position: relative;
+	position: relative;
 }
 
 .editable-cell-value-wrap {
-  cursor: pointer;
+	cursor: pointer;
 }
 
 .editable-row:hover .editable-cell-value-wrap {
-  border: 1px solid #d9d9d9;
-  border-radius: 4px;
-  padding: 4px 11px;
+	border: 1px solid #d9d9d9;
+	border-radius: 4px;
+	padding: 4px 11px;
 }

@@ -18,7 +18,6 @@ const ApprovalForm = (props) => {
       initialValues={{
         price_id: data.price_id,
         approver: '',
-        method: 'LAN',
       }}
       onSubmit={(values, { setSubmitting }) => Confirm(onSubmitRequest, setSubmitting, values)}
       validationSchema={validateAddApprovalRequest}
@@ -35,13 +34,6 @@ const ApprovalForm = (props) => {
             selectOptions={approverList}
             displayName="username"
             keyName="id"
-          />
-          <Field
-            label="Method"
-            name="method"
-            value={values.method}
-            component={AntSelect}
-            selectOptions={['LAN', 'ONLINE']}
           />
           <div className="ant-modal-footer" style={{ margin: '0 -20px 0 -20px' }}>
             <Button onClick={handleReset}>Reset</Button>

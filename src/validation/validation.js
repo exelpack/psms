@@ -35,10 +35,7 @@ export const validateAddApprovalRequest = Yup.object().shape({
   approver: Yup.number()
     .transform((cv) => (isNaN(cv) ? undefined : cv))
     .required(rqdmsg)
-    .label('Approver username'),
-  method: Yup.string()
-    .required(rqdmsg)
-    .label('Method'),
+    .label('Approver username')
 });
 
 export const validateAddDeliveredPo = Yup.object().shape({

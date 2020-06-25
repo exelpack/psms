@@ -1,5 +1,4 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import { Link, useLocation } from 'react-router-dom';
 import { redirectPath } from '../../config/config';
 
@@ -18,7 +17,4 @@ function Title({ title }) {
   )
 }
 
-Title.propTypes = {
-  title: PropTypes.string.isRequired,
-}
 export default Title
