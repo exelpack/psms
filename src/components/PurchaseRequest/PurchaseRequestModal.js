@@ -17,13 +17,17 @@ const PurchaseRequestModal = (props) => {
       currency: 'PHP',
     },
     prReferenceDetails: {},
+    poItems: [],
+    poPurchasesHistory: [],
   });
   const [spinning, setSpin] = useState(true);
 
   useEffect(() => {
     getPrDetails(data.id)
       .then((result) => {
-        const { prItems, supplierList, poJoDetails } = result;
+        const {
+          prItems, supplierList, poJoDetails, poItems, poPurchasesHistory,
+        } = result;
         setPrDetails({
           data: {
             ...data,
@@ -32,6 +36,8 @@ const PurchaseRequestModal = (props) => {
           },
           supplierList,
           prReferenceDetails: poJoDetails,
+          poItems,
+          poPurchasesHistory,
         })
         setSpin(false);
       })
@@ -55,6 +61,8 @@ const PurchaseRequestModal = (props) => {
           supplierList={prDetails.supplierList}
           closeModal={closeModal}
           prReferenceDetails={prDetails.prReferenceDetails}
+          poPurchasesHistory={prDetails.poPurchasesHistory}
+          poItems={prDetails.poItems}
         />
       </Spin>
     </Modal>

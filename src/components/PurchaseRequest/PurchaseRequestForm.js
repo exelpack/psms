@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { Row, Col, Button } from 'antd';
 import moment from 'moment';
 import {
@@ -15,12 +15,15 @@ import { validateAddingPrice } from '../../validation/validation';
 import { PrContext } from '../../context/PurchaseRequestContext/PurchaseRequestContext';
 import { Utils } from '../../context/UtilsContext';
 import Confirm from '../Confirm';
+import PurchaseOrderDetails from './PurchaseOrderDetails';
 
 const PurchaseRequestForm = ({
-  data, closeModal, supplierList, prReferenceDetails,
+  data, closeModal, supplierList, prReferenceDetails, poItems, poPurchasesHistory,
 }) => {
   const { getItemSupplierPrice, addEditPriceToPr } = useContext(PrContext);
   const { setLoading } = useContext(Utils);
+  const [viewPoDetails, setViewPoDetails] = useState(false);
+
   return (
   <>
     <PurchaseRequestDetails
@@ -36,7 +39,7 @@ const PurchaseRequestForm = ({
       {({
         values, submitCount, handleSubmit, handleReset, errors, isSubmitting,
       }) => {
-        const isReadOnly = !!(values.status === 'REJECTED' 
+        const isReadOnly = !!(values.status === 'REJECTED'
           || values.status === 'APPROVED'
           || values.status === 'WITH PO');
 
@@ -94,7 +97,22 @@ const PurchaseRequestForm = ({
                 />
               </Col>
             </Row>
-
+            <Button
+              icon={viewPoDetails ? 'eye-invisible' : 'eye'}
+              style={{ marginBottom: 15 }}
+              onClick={() => setViewPoDetails((curr) => !curr)}
+              className="bl-cl"
+            >
+              {viewPoDetails ? 'Hide' : 'View'}
+              {' '}
+              purchase order items and history
+            </Button>
+            {viewPoDetails && (
+              <PurchaseOrderDetails
+                poItems={poItems}
+                poPurchasesHistory={poPurchasesHistory}
+              />
+            )}
             <FieldArray name="prItems">
               <div style={{
                 overflowX: 'auto',
@@ -200,6 +218,8 @@ PurchaseRequestForm.propTypes = {
   data: PropTypes.objectOf(PropTypes.any).isRequired,
   closeModal: PropTypes.func.isRequired,
   supplierList: PropTypes.arrayOf(PropTypes.object).isRequired,
+  poItems: PropTypes.arrayOf(PropTypes.object).isRequired,
+  poPurchasesHistory: PropTypes.arrayOf(PropTypes.object).isRequired,
   prReferenceDetails: PropTypes.objectOf(PropTypes.any).isRequired,
 }
 

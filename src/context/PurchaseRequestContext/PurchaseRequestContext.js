@@ -77,10 +77,7 @@ function PurchaseRequestContext({ children }) {
   }
 
   const getPrDetails = (id) => Axios.get(`${API}psms/pr/${id}`, headers())
-    .then((res) => {
-      const { supplierList, poJoDetails, prItems } = res.data;
-      return { supplierList, poJoDetails, prItems };
-    })
+    .then((res) => ({ ...res.data }))
     .catch((err) => {
       displayErrors(err);
       return new Error('Something wrong with the server!');
