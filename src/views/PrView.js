@@ -66,14 +66,11 @@ const PrView = () => {
     setModalData({ visible: false, data: {}, type: '' });
   }
 
-  const checkifSameSupplier = () => {
-    const newModalData = selectedRows.map((row) => ({
-      supplier: row.supplier,
-      currency: row.currency,
-    }));
-    return newModalData.every((row) => row.supplier === newModalData[0].supplier
-      && row.currency === newModalData[0].currency)
-  }
+  const checkifSameSupplier = () => selectedRows.every((row) => (
+    row.supplier === selectedRows[0].supplier
+    && row.currency === selectedRows[0].currency
+    && row.poNum === selectedRows[0].poNum
+  ))
 
   const onCancelSelectingPO = () => {
     setIsSelecting(false);
@@ -122,7 +119,7 @@ const PrView = () => {
                   openModal(selectedRows, 'po');
                 } else {
                   notification.warning({
-                    description: 'You can only create purchase order with same supplier & currency',
+                    description: "Purchase request w/ same customer's purchase order, supplier and currency is allowed to be merge.",
                     message: 'Warning',
                   });
                 }

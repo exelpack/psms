@@ -26,19 +26,32 @@ const PurchaseRequestPriceTable = (props) => {
   const columns = [
     {
       key: 'printBtn',
-      render: (data) => (
-        <Tooltip
-          placement="right"
-          title="Print purchase request"
-        >
-          <Button
-            onClick={() => printPr(data.price_id, setLoading)}
-            size="small"
-            icon="printer"
-            className="bl-cl"
-          />
-        </Tooltip>
-      ),
+      render: (data) => {
+        if (data.status !== 'APPROVED') {
+          return (
+            <Tooltip
+              placement="right"
+              title="Not printable unless approved."
+            >
+              <Icon className="bl-cl" type="stop" />
+            </Tooltip>
+          )
+        }
+
+        return (
+          <Tooltip
+            placement="right"
+            title="Print purchase request"
+          >
+            <Button
+              onClick={() => printPr(data.price_id, setLoading)}
+              size="small"
+              icon="printer"
+              className="bl-cl"
+            />
+          </Tooltip>
+        )
+      },
       width: '2%',
       align: 'center',
     },

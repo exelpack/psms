@@ -240,8 +240,11 @@ function PurchaseRequestContext({ children }) {
         const fileURL = URL.createObjectURL(file);
         // Open the URL on new Window
         window.open(fileURL);
-        setLoading(false);
       })
+      .catch((err) => {
+        if (err && err.response && err.response.status === 422) displayNotification('error', 'Purchase request is not printable');
+      })
+      .finally(() => setLoading(false));
   }
 
   return (

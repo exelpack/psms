@@ -4,9 +4,6 @@ import React, {
   useContext,
   Suspense,
 } from 'react';
-import {
-  Input, Select, Tooltip, Button,
-} from 'antd';
 import Layout from '../layout/Layout';
 import { PrContext } from '../context/PurchaseRequestContext/PurchaseRequestContext';
 import { Utils } from '../context/UtilsContext';
@@ -16,7 +13,6 @@ import PurchaseRequestTable from '../components/PurchaseRequest/PurchaseRequestT
 import Filter from '../components/Filter/Filter';
 
 const PurchaseRequestModal = React.lazy(() => import('../components/PurchaseRequest/PurchaseRequestModal'));
-const { Option } = Select;
 
 function PrPricingView() {
   const { prValue, getPrList, getPrDetails } = useContext(PrContext);
