@@ -5,7 +5,7 @@ import { Icon } from 'antd';
 import styled, { css } from 'styled-components';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { routes, brandname_lg, redirect_path } from '../../config/config';
+import { routes } from '../../config/config';
 
 
 const menuStatus = css`

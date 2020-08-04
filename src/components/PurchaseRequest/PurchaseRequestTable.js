@@ -37,7 +37,7 @@ const PurchaseRequestTable = (props) => {
 
         return <Icon type="stop" className="bl-cl" />
       },
-      width: '2%',
+      width: 10,
       align: 'center',
     },
     {
@@ -106,6 +106,17 @@ const PurchaseRequestTable = (props) => {
       },
     },
     {
+      key: 'customer',
+      title: 'Customer',
+      dataIndex: 'customer',
+      align: 'center',
+      sorter: (a, b) => {
+        const A = a.customer || '';
+        const B = b.customer || '';
+        return A.localeCompare(B);
+      },
+    },
+    {
       key: 'date',
       title: 'Date',
       dataIndex: 'date',
@@ -145,7 +156,7 @@ const PurchaseRequestTable = (props) => {
       render: (data) => ({
         props: {
           style: {
-            maxWidth: '100',
+            maxWidth: 200,
           },
         },
         children: data.remarks,

@@ -49,8 +49,7 @@ body {
 }
 
 .ant-table-tbody tr td {
-	white-space: nowrap;
-	overflow: hidden;
+	overflow: none;
 	font-size: 13px;
 }
 

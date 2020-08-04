@@ -131,7 +131,6 @@ const PurchaseRequestForm = ({
                       <th>Unit Price</th>
                       <th>Amount</th>
                       <th>Date Needed</th>
-                      <th>Costing</th>
                       <th>Budget Price</th>
                     </tr>
                   </thead>
@@ -140,10 +139,10 @@ const PurchaseRequestForm = ({
                       ? values.prItems.map((item, index) => (
                         <tr key={item.id}>
                           <td width="10%">{item.code}</td>
-                          <td width="10%">{item.mspecs}</td>
+                          <td style={{ maxWidth: 200 }}>{item.mspecs}</td>
                           <td>{item.unit}</td>
                           <td>{item.quantity}</td>
-                          <td width="15%">
+                          <td width="10%">
                             {isReadOnly
                               ? item.unitPrice
                               : (
@@ -159,8 +158,8 @@ const PurchaseRequestForm = ({
                                 />
                               )}
                           </td>
-                          <td width="10%">{(item.quantity * item.unitPrice).toFixed(values.currency === 'PHP' ? 2 : 4)}</td>
-                          <td width="15%">
+                          <td width="8%">{(item.quantity * item.unitPrice).toFixed(values.currency === 'PHP' ? 2 : 4)}</td>
+                          <td width="11%">
                             {isReadOnly
                               ? item.dateNeeded
                               : (
@@ -179,7 +178,6 @@ const PurchaseRequestForm = ({
                                 />
                               )}
                           </td>
-                          <td>{item.costing}</td>
                           <td>
                             {item.budgetPrice}
                             {item.budgetPrice

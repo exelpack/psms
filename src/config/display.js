@@ -46,7 +46,6 @@ export const displayErrors = (err) => {
     notification.error({
       message: 'SERVER ERROR!',
     })
-    logout(true);
   }
 }
 
