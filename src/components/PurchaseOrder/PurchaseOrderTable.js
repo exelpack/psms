@@ -4,6 +4,7 @@ import {
   Button,
   Tooltip,
   Icon,
+  Badge,
 } from 'antd';
 import moment from 'moment';
 import PropTypes from 'prop-types';
@@ -79,6 +80,26 @@ const PurchaseOrderTable = (props) => {
           </Tooltip>
         )
       },
+      width: '2%',
+      align: 'center',
+    },
+    {
+      key: 'requestBtn',
+      render: (data) => (
+        <Tooltip
+          placement="right"
+          title="View approval request/s"
+        >
+          <Badge dot={!!data.hasRequest}>
+            <Button
+              onClick={() => openModal({ ...data, forPO: true }, 'approval')}
+              size="small"
+              icon="file-done"
+              className="bl-cl"
+            />
+          </Badge>
+        </Tooltip>
+      ),
       width: '2%',
       align: 'center',
     },

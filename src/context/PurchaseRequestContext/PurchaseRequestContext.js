@@ -139,18 +139,20 @@ function PurchaseRequestContext({ children }) {
       })
   }
 
-  const fetchApprovalList = async (setLoading, id) => {
+  const fetchApprovalList = async (setLoading, id, type = 'pr') => {
     setLoading(true);
+    let URL = `${API}psms/approval/${id}`;
 
+    if (type === 'po') URL = `${API}psms/po/approval/${id}`;
     try {
-      const res = await Axios.get(`${API}psms/approval/${id}`, headers());
+      const res = await Axios.get(URL, headers());
       const { approvalList, approverList } = res.data;
-      setLoading(false);
       return { approvalList, approverList };
     } catch (err) {
       displayErrors(err);
+      throw new Error('Error on server');
+    } finally {
       setLoading(false);
-      throw new Error('Error on server')
     }
   }
 

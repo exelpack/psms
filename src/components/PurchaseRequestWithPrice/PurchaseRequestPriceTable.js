@@ -27,7 +27,7 @@ const PurchaseRequestPriceTable = (props) => {
     {
       key: 'printBtn',
       render: (data) => {
-        if (data.status !== 'APPROVED') {
+        if (data.status !== 'APPROVED' && data.status !== 'WITH PO') {
           return (
             <Tooltip
               placement="right"

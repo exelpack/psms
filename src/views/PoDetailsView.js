@@ -10,6 +10,7 @@ import { Utils } from '../context/UtilsContext';
 import Filter from '../components/Filter/Filter';
 import searchArray from '../components/searchArray';
 import PrFilter from '../components/Filter/PrFilter';
+import PurchaseRequestPriceModal from '../components/PurchaseRequestWithPrice/PurchaseRequestPriceModal';
 
 const PurchaseOrderTable = lazy(() => import('../components/PurchaseOrder/PurchaseOrderTable'));
 const PurchaseOrderInfoModal = lazy(() => import('../components/PurchaseOrder/PurchaseOrderInfoModal'));
@@ -28,7 +29,7 @@ const PoDetailsView = () => {
   const { poList, supplierOption } = poValue;
   const [modalData, setModalData] = useState({ visible: false, data: {}, view: '' });
 
-  //search
+  // search
   const [searchRecord, setSearchRecord] = useState({
     search: '',
     throttle: 500,
@@ -106,6 +107,15 @@ const PoDetailsView = () => {
               getPoInfo={getPoInfo}
             />
           </Suspense>
+        )}
+
+      {modalData.view === 'approval'
+        && (
+          <PurchaseRequestPriceModal
+            closeModal={closeModal}
+            data={modalData.data}
+            visible={modalData.visible}
+          />
         )}
     </>
   )

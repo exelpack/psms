@@ -16,6 +16,7 @@ const ApprovalForm = (props) => {
   return (
     <Formik
       initialValues={{
+        id: data.id,
         price_id: data.price_id,
         approver: '',
       }}

@@ -12,6 +12,7 @@ import {
 import PropTypes from 'prop-types';
 import { PrContext } from '../../context/PurchaseRequestContext/PurchaseRequestContext';
 import { Utils } from '../../context/UtilsContext';
+import { PoContext } from '../../context/PurchaseOrderContext/PurchaseOrderContext';
 
 const ApprovalTable = lazy(() => import('./ApprovalTable'));
 const ApprovalForm = lazy(() => import('./ApprovalForm'));
@@ -19,46 +20,42 @@ const ApprovalForm = lazy(() => import('./ApprovalForm'));
 const PurchaseRequestPriceModal = (props) => {
   const { data, visible, closeModal } = props;
   const { fetchApprovalList, createApprovalRequest, deleteApprovalRequest } = useContext(PrContext);
+  const { createPoApprovalRequest } = useContext(PoContext)
   const { setLoading } = useContext(Utils);
   const [approvalDetails, setApprovalDetails] = useState({ approvalList: {}, approverList: [] });
+  const isPurchaseOrder = Object.hasOwnProperty.call(data, 'forPO');
   useEffect(() => {
-    fetchApprovalList(setLoading, data.price_id)
+    fetchApprovalList(setLoading, isPurchaseOrder ? data.id : data.price_id, isPurchaseOrder && 'po')
       .then((res) => {
         const { approvalList, approverList } = res;
         setApprovalDetails({ approvalList, approverList });
       })
   }, []);
 
-  const submitLanType = (values, setSubmitting) => createApprovalRequest(values)
-    .then((res) => {
-      const { newApprovalRequest } = res;
-      setApprovalDetails({
-        ...approvalDetails,
-        approvalList: {
-          ...newApprovalRequest,
-        },
-      })
-      setLoading(false);
-      setSubmitting(false);
-      closeModal();
-    })
-    .catch(() => {
-      setLoading(false);
-      setSubmitting(false);
-    })
-
   const onSubmitRequest = (values, setSubmitting) => {
-    setLoading(true);
-    if (values.method === 'ONLINE') {
-      if (navigator.onLine) {
-        console.log('You have an internet')
-      } else {
-        notification.error({ message: 'No internet connection' });
-        setSubmitting(false);
+    const approvalRequest = () => (isPurchaseOrder
+      ? createPoApprovalRequest(values)
+      : createApprovalRequest(values));
+
+    approvalRequest()
+      .then((res) => {
+        const { newApprovalRequest } = res;
+        setApprovalDetails({
+          ...approvalDetails,
+          approvalList: {
+            ...newApprovalRequest,
+          },
+        })
         setLoading(false);
-      }
-    } else submitLanType(values, setSubmitting);
+        setSubmitting(false);
+        closeModal();
+      })
+      .catch(() => {
+        setLoading(false);
+        setSubmitting(false);
+      })
   }
+  // createPoApprovalRequest
 
   const onDeleteRequest = (id) => {
     setLoading(true);

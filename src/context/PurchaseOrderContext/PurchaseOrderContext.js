@@ -302,6 +302,21 @@ const PurchaseOrderContext = ({ children }) => {
       })
   }
 
+  const createPoApprovalRequest = (values) => Axios.post(`${API}psms/po/approval`, values, headers())
+    .then((res) => {
+      const { newApprovalRequest, newPo, message } = res.data;
+      dispatch({
+        type: UPDATE_PO,
+        payload: { newPo },
+      });
+      displayNotification('success', message);
+      return { newApprovalRequest };
+    })
+    .catch((err) => {
+      displayErrors(err);
+      throw new Error('Error');
+    })
+
   return (
     <PoContext.Provider
       value={{
@@ -320,6 +335,7 @@ const PurchaseOrderContext = ({ children }) => {
         exportPoItemSupplierCsv,
         getPurchasesReport,
         exportPurchasesReportCsv,
+        createPoApprovalRequest,
       }}
     >
       {children}
