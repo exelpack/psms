@@ -7,7 +7,6 @@ import React, {
 } from 'react';
 import {
   Modal,
-  notification,
 } from 'antd';
 import PropTypes from 'prop-types';
 import { PrContext } from '../../context/PurchaseRequestContext/PurchaseRequestContext';
@@ -20,7 +19,7 @@ const ApprovalForm = lazy(() => import('./ApprovalForm'));
 const PurchaseRequestPriceModal = (props) => {
   const { data, visible, closeModal } = props;
   const { fetchApprovalList, createApprovalRequest, deleteApprovalRequest } = useContext(PrContext);
-  const { createPoApprovalRequest } = useContext(PoContext)
+  const { createPoApprovalRequest, deletePoApprovalRequest } = useContext(PoContext)
   const { setLoading } = useContext(Utils);
   const [approvalDetails, setApprovalDetails] = useState({ approvalList: {}, approverList: [] });
   const isPurchaseOrder = Object.hasOwnProperty.call(data, 'forPO');
@@ -59,7 +58,11 @@ const PurchaseRequestPriceModal = (props) => {
 
   const onDeleteRequest = (id) => {
     setLoading(true);
-    deleteApprovalRequest(id)
+    const approvalRequest = () => (isPurchaseOrder
+      ? deletePoApprovalRequest(id)
+      : deleteApprovalRequest(id));
+
+    approvalRequest()
       .then(() => {
         setLoading(false);
         closeModal();

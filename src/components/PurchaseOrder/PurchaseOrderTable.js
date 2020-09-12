@@ -23,19 +23,25 @@ const PurchaseOrderTable = (props) => {
   const columns = [
     {
       key: 'printBtn',
-      render: (data) => (
-        <Tooltip
-          placement="right"
-          title="Print purchase order"
-        >
-          <Button
-            size="small"
-            onClick={() => printPo(setLoading, data.id)}
-            icon="printer"
-            className="bl-cl"
-          />
-        </Tooltip>
-      ),
+      render: (data) => {
+        if (data.requestStatus === 'APPROVED') {
+          return (
+            <Tooltip
+              placement="right"
+              title="Print purchase order"
+            >
+              <Button
+                size="small"
+                onClick={() => printPo(setLoading, data.id)}
+                icon="printer"
+                className="bl-cl"
+              />
+            </Tooltip>
+          )
+        }
+
+        return <Icon type="stop" className="bl-cl" />
+      },
       width: '2%',
       align: 'center',
     },
@@ -90,7 +96,7 @@ const PurchaseOrderTable = (props) => {
           placement="right"
           title="View approval request/s"
         >
-          <Badge dot={!!data.hasRequest}>
+          <Badge dot={data.requestStatus !== 'NO REQUEST'}>
             <Button
               onClick={() => openModal({ ...data, forPO: true }, 'approval')}
               size="small"

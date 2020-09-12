@@ -317,6 +317,20 @@ const PurchaseOrderContext = ({ children }) => {
       throw new Error('Error');
     })
 
+  const deletePoApprovalRequest = (id) => Axios.delete(`${API}psms/po/approval/${id}`, headers())
+    .then((res) => {
+      const { message, newPo } = res.data;
+      dispatch({
+        type: UPDATE_PO,
+        payload: { newPo },
+      });
+      displayNotification('success', message);
+    })
+    .catch((err) => {
+      displayErrors(err);
+      throw new Error('Error');
+    })
+
   return (
     <PoContext.Provider
       value={{
@@ -336,6 +350,7 @@ const PurchaseOrderContext = ({ children }) => {
         getPurchasesReport,
         exportPurchasesReportCsv,
         createPoApprovalRequest,
+        deletePoApprovalRequest,
       }}
     >
       {children}
