@@ -71,7 +71,7 @@ const PurchaseOrderTable = (props) => {
     {
       key: 'markBtn',
       render: (data) => {
-        if (data.status !== 'PENDING') return <Icon type="stop" className="bl-cl" />
+        if (data.requestStatus !== 'APPROVED' || data.status !== 'PENDING') return <Icon type="stop" className="bl-cl" />
         return (
           <Tooltip
             placement="right"
@@ -157,8 +157,18 @@ const PurchaseOrderTable = (props) => {
       align: 'center',
       render: (data) => {
         let color = '#27ae60';
+        let { status } = data;
         if (data.status === 'DELIVERED') color = '#218c74';
-        return <div style={{ color, fontWeight: 750 }}>{data.status}</div>
+
+        if (data.status === 'PENDING' && data.requestStatus === 'APPROVED') {
+          status = data.requestStatus;
+        }
+
+        if (data.requestStatus === 'REJECTED') {
+          color = '#c0392b';
+          status = data.requestStatus;
+        }
+        return <div style={{ color, fontWeight: 750 }}>{status}</div>
       },
     },
     {
