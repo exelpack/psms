@@ -24,7 +24,7 @@ const PurchaseOrderTable = (props) => {
     {
       key: 'printBtn',
       render: (data) => {
-        if (data.requestStatus === 'APPROVED') {
+        // if (data.requestStatus === 'APPROVED') {
           return (
             <Tooltip
               placement="right"
@@ -38,9 +38,9 @@ const PurchaseOrderTable = (props) => {
               />
             </Tooltip>
           )
-        }
+        // }
 
-        return <Icon type="stop" className="bl-cl" />
+        // return <Icon type="stop" className="bl-cl" />
       },
       width: '2%',
       align: 'center',
