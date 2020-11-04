@@ -30,7 +30,8 @@ const ApprovalTable = (props) => {
       </Button>
     </Tooltip>
   )
-  if (approvalList.isApproved > 0) status = <div style={{ color: '#218c74', fontWeight: 750 }}>APPROVED</div>
+  if (approvalList.isApproved > 0 && approvalList.isRecommended > 0) status = <div style={{ color: '#218c74', fontWeight: 750 }}>APPROVED</div>
+  if (approvalList.isApproved < 1 && approvalList.isRecommended > 0) status = <div style={{ color: '#218c74', fontWeight: 750 }}>RECOMMENDED</div>
   if (approvalList.isRejected) status = <div style={{ fontWeight: 750 }} className="red-cl">REJECTED</div>
   if (approvalList.isApproved > 0 || approvalList.isRejected > 0) DeleteBtn = null;
 
@@ -41,6 +42,9 @@ const ApprovalTable = (props) => {
         column={1}
         bordered
       >
+        <Item label="Recommendee">
+          {approvalList.recommendee}
+        </Item>
         <Item label="Approver">
           {approvalList.approver}
         </Item>
