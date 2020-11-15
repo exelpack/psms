@@ -10,7 +10,7 @@ import {
 } from 'antd';
 import PropTypes from 'prop-types';
 import Confirm from '../Confirm';
-
+// 
 const PurchaseRequestPriceTable = (props) => {
   const {
     prList,
